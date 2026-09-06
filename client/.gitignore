@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment Variables & Secret Credentials (CRITICAL)
+.env
+.env.local
+.env.production
+
+# Production Build Output
+dist/
+build/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*

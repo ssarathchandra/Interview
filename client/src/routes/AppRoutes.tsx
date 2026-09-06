@@ -1,0 +1,74 @@
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import LandingView from '../pages/Landing/LandingView';
+import Dashboard from '../pages/Dashboard/Dashboard';
+import InterviewRoom from '../pages/Interview/InterviewRoom';
+import ELearningView from '../pages/ELearning/ELearningView';
+
+function ProtectedRoute({ children }: { children: JSX.Element }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-600 font-sans">
+        <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          <span className="text-sm font-semibold text-slate-700">Verifying authentication...</span>
+        </div>
+      </div>
+    );
+  }
+
+  return user ? children : <Navigate to="/" replace />;
+}
+
+export default function AppRoutes() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-600 font-sans">
+        <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          <span className="text-sm font-semibold text-slate-700">Loading PrepMind AI...</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Routes>
+      {/* If logged in, visiting "/" sends them directly to dashboard */}
+      <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : <LandingView />} />
+
+      {/* Protected application views */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/interview"
+        element={
+          <ProtectedRoute>
+            <InterviewRoom />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/e-learning"
+        element={
+          <ProtectedRoute>
+            <ELearningView />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
