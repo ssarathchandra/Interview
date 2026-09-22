@@ -5,35 +5,34 @@ export default {
   theme: {
     extend: {
       colors: {
-        dark: {
-          900: '#090d16',
-          800: '#0f172a',
-          700: '#1e293b',
-          600: '#334155',
-        },
         brand: {
-          indigo: '#6366f1',
-          violet: '#8b5cf6',
-          cyan: '#06b6d4',
+          indigo: '#4f46e5',
+          'indigo-light': '#6366f1',
+          'indigo-dark': '#4338ca',
+          'indigo-50': '#eef2ff',
+          'indigo-100': '#e0e7ff',
           emerald: '#10b981',
+          'emerald-50': '#ecfdf5',
+          amber: '#f59e0b',
+          'amber-50': '#fffbeb',
           rose: '#f43f5e',
+          'rose-50': '#fff1f2',
         },
       },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+      },
+      boxShadow: {
+        'card-subtle': '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05)',
+        'card-hover': '0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02)',
       },
       animation: {
-        'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float': 'float 4s ease-in-out infinite',
+        'pulse-subtle': 'pulseSubtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
       keyframes: {
-        pulseGlow: {
-          '0%, 100%': { opacity: 1, boxShadow: '0 0 25px rgba(99, 102, 241, 0.6)' },
-          '50%': { opacity: 0.7, boxShadow: '0 0 10px rgba(99, 102, 241, 0.2)' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-8px)' },
+        pulseSubtle: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.6' },
         },
       },
     },

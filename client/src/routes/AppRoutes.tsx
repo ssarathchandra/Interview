@@ -11,10 +11,10 @@ function ProtectedRoute({ children }: { children: JSX.Element }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-600 font-sans">
-        <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-700 font-sans">
+        <div className="flex items-center gap-3.5 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-slate-200/50">
           <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm font-semibold text-slate-700">Verifying authentication...</span>
+          <span className="text-sm font-medium text-slate-700">Verifying session...</span>
         </div>
       </div>
     );
@@ -28,10 +28,10 @@ export default function AppRoutes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-600 font-sans">
-        <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-700 font-sans">
+        <div className="flex items-center gap-3.5 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-slate-200/50">
           <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm font-semibold text-slate-700">Loading PrepMind AI...</span>
+          <span className="text-sm font-medium text-slate-700">Loading PrepMind AI...</span>
         </div>
       </div>
     );

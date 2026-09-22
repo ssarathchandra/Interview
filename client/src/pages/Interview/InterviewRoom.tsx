@@ -16,6 +16,8 @@ import {
   Play,
   Award,
   AlertCircle,
+  Radio,
+  CheckCircle2,
 } from 'lucide-react';
 
 const JOB_ROLES = [
@@ -179,7 +181,7 @@ export const InterviewRoom: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-4 md:p-8 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-4 md:p-8 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
       <FeedbackModal
         isOpen={isModalOpen}
         onClose={() => {
@@ -200,37 +202,42 @@ export const InterviewRoom: React.FC = () => {
               cancelSpeech();
               navigate('/dashboard');
             }}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors text-sm font-semibold"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white border border-transparent hover:border-slate-200 transition-colors text-xs font-semibold shadow-xs"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Dashboard
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
-              <Mic className="w-3.5 h-3.5" /> Distraction-Free AI Audio Room
+            <span className="badge-maven-emerald text-xs font-bold uppercase px-3 py-1 rounded-full flex items-center gap-1.5">
+              <Radio className="w-3.5 h-3.5 text-emerald-600" /> Live Spoken Simulation
             </span>
           </div>
         </div>
 
         {/* State 1: Setup UI */}
         {interviewState === 'setup' && (
-          <div className="py-12 px-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-8 max-w-xl mx-auto text-center animate-fadeIn">
-            <div className="p-4 rounded-3xl bg-indigo-50 text-indigo-600 border border-indigo-100 w-fit mx-auto shadow-sm">
-              <Briefcase className="w-10 h-10" />
+          <div className="py-12 px-6 sm:px-10 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-8 max-w-xl mx-auto text-center">
+            <div className="space-y-2 text-center">
+              <div className="p-3.5 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 w-fit mx-auto shadow-xs">
+                <Briefcase className="w-6 h-6" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Configure Mock Interview
+              </h2>
+              <p className="text-slate-600 text-sm">
+                Select your engineering discipline and target seniority level.
+              </p>
             </div>
 
-            <div className="space-y-2">
-              <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Configure Mock Interview</h2>
-              <p className="text-slate-600 text-sm">Select your target engineering role and seniority level.</p>
-            </div>
-
-            <div className="space-y-4 text-left">
+            <div className="space-y-5 text-left">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Target Job Role</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                  Target Job Role
+                </label>
                 <select
                   value={selectedRole}
                   onChange={(e) => setSelectedRole(e.target.value)}
-                  className="w-full p-4 rounded-2xl bg-white border border-slate-300 text-slate-900 focus:border-indigo-600 focus:outline-none text-sm shadow-sm"
+                  className="input-maven w-full p-3.5 text-sm font-semibold shadow-xs"
                 >
                   {JOB_ROLES.map((role, idx) => (
                     <option key={idx} value={role}>
@@ -241,17 +248,19 @@ export const InterviewRoom: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Seniority Level</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                  Seniority Level
+                </label>
                 <div className="grid grid-cols-4 gap-2">
                   {EXPERIENCE_LEVELS.map((lvl) => (
                     <button
                       key={lvl}
                       type="button"
                       onClick={() => setSelectedLevel(lvl)}
-                      className={`p-3 rounded-xl border text-xs font-bold capitalize transition-all ${
+                      className={`py-2.5 px-3 rounded-xl text-xs font-bold uppercase transition-all ${
                         selectedLevel === lvl
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-sm'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          ? 'bg-indigo-600 text-white border border-indigo-600 shadow-sm'
+                          : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                       }`}
                     >
                       {lvl}
@@ -264,17 +273,17 @@ export const InterviewRoom: React.FC = () => {
             <button
               onClick={handleStartInterview}
               disabled={isInitializingSession}
-              className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-bold text-base text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all transform hover:-translate-y-0.5"
+              className="btn-primary-maven w-full py-3.5 text-xs font-bold uppercase tracking-wider"
             >
               {isInitializingSession ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>Bootstrapping AI Room...</span>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>INITIALIZING AI ROOM...</span>
                 </>
               ) : (
                 <>
-                  <Play className="w-5 h-5 fill-current" />
-                  <span>Start Interview</span>
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>START MOCK INTERVIEW</span>
                 </>
               )}
             </button>
@@ -283,13 +292,15 @@ export const InterviewRoom: React.FC = () => {
 
         {/* State 2: Active Room UI */}
         {interviewState === 'active' && (
-          <div className="space-y-8 animate-fadeIn">
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
               <div className="flex items-center gap-3">
-                <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
-                  Question {currentQuestionIndex + 1} of {questions.length}
+                <span className="badge-maven-indigo text-xs font-bold uppercase px-3 py-1 rounded-full">
+                  QUESTION {currentQuestionIndex + 1} OF {questions.length}
                 </span>
-                <span className="text-xs text-slate-500 hidden sm:inline">Category: {questions[currentQuestionIndex]?.category}</span>
+                <span className="text-xs font-semibold text-slate-500 hidden sm:inline">
+                  CATEGORY: {questions[currentQuestionIndex]?.category}
+                </span>
               </div>
 
               <button
@@ -299,79 +310,91 @@ export const InterviewRoom: React.FC = () => {
                 }}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                   isSpeaking
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 animate-pulse'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200 animate-pulse'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                {isSpeaking ? <VolumeX className="w-3.5 h-3.5 text-indigo-600" /> : <Volume2 className="w-3.5 h-3.5" />}
                 <span>{isSpeaking ? 'Stop Voice' : 'Replay Question'}</span>
               </button>
             </div>
 
             {/* Question Card */}
-            <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-sm text-center space-y-4">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Interviewer Question</span>
-              <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed tracking-tight">
+            <div className="p-8 sm:p-10 rounded-2xl bg-white border border-slate-200 shadow-sm text-center space-y-3">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-indigo-600 block">
+                INTERVIEW PROMPT
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug tracking-tight">
                 "{questions[currentQuestionIndex]?.question}"
               </h3>
             </div>
 
             {permissionError && (
               <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-3 text-sm">
-                <AlertCircle className="w-5 h-5 shrink-0" />
+                <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
                 <span>{permissionError}</span>
               </div>
             )}
 
-            {/* Microphone Button with Soft Ring Animation */}
-            <div className="flex flex-col items-center justify-center py-8 space-y-6">
-              <button
-                onClick={handleToggleRecording}
-                className={`relative w-36 h-36 rounded-full flex flex-col items-center justify-center transition-all transform duration-300 ${
-                  isRecording
-                    ? 'bg-rose-600 text-white ring-8 ring-rose-200 animate-pulse shadow-xl scale-105'
-                    : 'bg-indigo-600 hover:bg-indigo-700 text-white ring-8 ring-indigo-100 shadow-xl hover:scale-105'
-                }`}
-              >
-                {isRecording ? <Square className="w-12 h-12 fill-current" /> : <Mic className="w-12 h-12" />}
-                <span className="text-xs font-bold uppercase tracking-wider mt-2">
-                  {isRecording ? 'Stop' : 'Hold to Speak'}
-                </span>
-              </button>
+            {/* Microphone Recording Station */}
+            <div className="p-8 sm:p-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col items-center justify-center space-y-6 text-center">
+              {/* Soft Circular Record Trigger Button */}
+              <div className="relative flex items-center justify-center">
+                {isRecording && (
+                  <div className="absolute w-44 h-44 rounded-full bg-rose-200 animate-ping opacity-60" />
+                )}
+                <button
+                  onClick={handleToggleRecording}
+                  className={`relative w-32 h-32 rounded-full flex flex-col items-center justify-center transition-all cursor-pointer shadow-lg ${
+                    isRecording
+                      ? 'bg-rose-600 text-white scale-105 ring-8 ring-rose-100'
+                      : 'bg-indigo-600 hover:bg-indigo-700 text-white hover:scale-105 ring-8 ring-indigo-50'
+                  }`}
+                >
+                  {isRecording ? <Square className="w-8 h-8 fill-current" /> : <Mic className="w-8 h-8" />}
+                  <span className="text-[11px] font-bold uppercase tracking-wider mt-2">
+                    {isRecording ? 'STOP' : 'SPEAK'}
+                  </span>
+                </button>
+              </div>
 
-              <div className="text-center space-y-1">
+              <div className="space-y-1">
                 {isRecording ? (
-                  <div className="flex items-center gap-2 text-rose-600 font-mono font-bold text-xl animate-pulse">
-                    <span className="w-3 h-3 rounded-full bg-rose-600 animate-ping" />
-                    <span>Recording: {formatTimer(recordingTime)}</span>
+                  <div className="flex items-center justify-center gap-2 text-rose-600 font-mono font-bold text-sm">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse" />
+                    <span>RECORDING: {formatTimer(recordingTime)}</span>
                   </div>
                 ) : audioUrl ? (
-                  <span className="text-xs text-emerald-600 font-semibold flex items-center justify-center gap-1">
-                    <Award className="w-4 h-4" /> Audio captured ({formatTimer(recordingTime)}). Ready for submission.
-                  </span>
+                  <div className="text-xs font-semibold text-emerald-600 uppercase flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    Audio captured ({formatTimer(recordingTime)}) — Ready for evaluation
+                  </div>
                 ) : (
-                  <span className="text-xs text-slate-500">Click the microphone to start recording your response</span>
+                  <span className="text-xs text-slate-500 font-medium">
+                    Click the microphone above to start recording your response
+                  </span>
                 )}
               </div>
 
+              {/* Audio Playback & Submission */}
               {audioUrl && !isRecording && (
-                <div className="w-full max-w-md p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4 animate-fadeIn">
+                <div className="w-full max-w-md p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                   <audio src={audioUrl} controls className="w-full h-10 rounded-lg" />
 
                   <button
                     onClick={handleSubmitAudioForEvaluation}
                     disabled={isSubmittingAudio}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all"
+                    className="btn-primary-maven w-full py-3 text-xs font-bold uppercase tracking-wider"
                   >
                     {isSubmittingAudio ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Evaluating Audio...</span>
+                        <span>EVALUATING AUDIO RUBRICS...</span>
                       </>
                     ) : (
                       <>
-                        <Send className="w-4 h-4" />
-                        <span>Submit Audio for Evaluation</span>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>SUBMIT AUDIO FOR EVALUATION</span>
                       </>
                     )}
                   </button>
@@ -381,6 +404,12 @@ export const InterviewRoom: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Footer */}
+      <footer className="max-w-7xl mx-auto w-full pt-12 pb-4 text-xs text-slate-500 flex items-center justify-between border-t border-slate-200 mt-12">
+        <span>PREPMIND AUDIO INSTRUMENT &copy; 2026</span>
+        <span>STREAM STATUS: ONLINE &amp; CALIBRATED</span>
+      </footer>
     </div>
   );
 };
