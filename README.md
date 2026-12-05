@@ -23,20 +23,21 @@
 ### 🎨 2. Modern Stripe/Notion-Inspired Light Theme
 - Clean, bright aesthetic (`bg-slate-50`), high-contrast dark typography (`text-slate-900`), subtle glassmorphism cards, and glowing indigo/emerald action accents.
 
-### 📚 3. Track A — Adaptive E-Learning Engine
-- **Search & Caching**: Search any engineering topic (e.g. *"React Hooks"*, *"System Design"*). Backend checks MySQL `cached_videos` first to conserve YouTube API quota.
-- **Gemini Syllabus Generator**: Dynamically generates 3-part structured learning modules covering core principles, production patterns, and diagnostics.
-- **Knowledge Check Assessment**: Interactive video player paired with real-time NLP text response scoring.
+### 📚 3. Track A — Adaptive E-Learning Engine (`/e-learning`)
+- **Search & L1 Caching**: Search any engineering topic (e.g. *"React Hooks"*, *"System Design"*). Backend checks MySQL `cached_videos` first to conserve YouTube API quota.
+- **8-Video Sequential Curriculum**: Gemini (`gemini-2.5-flash`) generates an 8-part progressive syllabus paired with 8 tutorial videos.
+- **Locked Progression & Per-Video Tests**: Videos 2–8 start locked; passing each video's 4-question verification test ($\ge 80\%$) unlocks the next video, with progress persisted in MySQL (`elearning_progress`).
+- **20-Question Master Quiz**: Completing all 8 modules unlocks the 20-question Master Quiz, followed by a **"Ready for Interview"** transition directly into `/interview`.
 
-### 🎙️ 4. Track B — AI Voice Mock Interview Room
-- **SpeechSynthesis TTS**: AI interviewer reads technical questions aloud using natural English text-to-speech.
-- **Native Audio Capture**: `useAudioRecorder` hook wraps browser `MediaRecorder` API with live timer and pulsing microphone ring.
-- **Speech-to-Text & Scoring**: Converts candidate audio recordings using Deepgram STT and evaluates responses with Gemini AI rubric models.
+### 🎙️ 4. Track B — AI Mock Interview Room (`/interview`)
+- **10–15 Question Sessions**: Configurable 10, 12, or 15-question interviews with optional **Focus / Job Description** and **Resume Upload/Paste** (`.pdf`, `.txt`, `.md`) generating 4–5 resume deep-dive questions.
+- **Voice, Text & 16-Language Code Editor**: Guarantees at least 2 hands-on coding challenges per session with a built-in **Code Editor** (16 languages + in-browser JS sandbox), **Type Answer**, and **Voice Answer** (`MediaRecorder` + Deepgram Nova-2 STT + Web Speech TTS).
+- **Accurate Full-Session Evaluation**: Grades all answers at session completion using the Tri-Factor rubric ($0.50 \times \text{Technical} + 0.30 \times \text{Completeness} + 0.20 \times \text{Communication}$).
 
-### 📊 5. Diagnostic Feedback & Remediation Loop
-- **Score Gauges**: SVG circular progress score indicator (Technical Accuracy) & Communication clarity bar.
-- **Weakness Detection**: Red/yellow warning section highlighting detected knowledge gaps.
-- **One-Click Remediation**: "Generate Remediation Task" button redirects candidates directly into targeted e-learning modules.
+### 📊 5. Dashboard, History, Settings & Remediation Loop
+- **Focus Areas & Score Trend**: Dashboard displays live telemetry, an **Interview Performance Trend** chart, and **Active Remediation** cards with **Launch Remediation** and **Delete** actions.
+- **Past Interview History (`/history`)**: Review past sessions, full Q&A transcripts, per-question Tri-Factor scores, and export **`.md` Diagnostic Reports**.
+- **Workspace Settings (`/settings`)**: Configure Display Name, default role/level/question count, saved resume, TTS auto-read & speed (`0.85x–1.25x`), or reset practice history.
 
 ---
 
@@ -50,8 +51,8 @@ interview/
 │   │   ├── context/                     # Global AuthContext & Backend Sync
 │   │   ├── services/                    # ApiClient with automatic Firebase JWT Bearer injection
 │   │   ├── hooks/                       # Native useAudioRecorder & useSpeech hooks
-│   │   ├── components/                  # FeedbackModal (NLP score evaluation dialog)
-│   │   ├── pages/                       # LandingView, Dashboard, ELearningView, InterviewRoom
+│   │   ├── components/                  # FeedbackModal (report export) & CodeEditor (16 languages)
+│   │   ├── pages/                       # LandingView, Dashboard, ELearningView, InterviewRoom, HistoryView, SettingsView
 │   │   └── routes/                      # Protected AppRoutes setup
 │   ├── package.json
 │   ├── tailwind.config.js
@@ -61,7 +62,7 @@ interview/
     ├── src/
     │   ├── config/                      # Database connection pool & Firebase Admin SDK setup
     │   ├── db/                          # Drizzle ORM MySQL schema definitions
-    │   │   └── schema/                  # users.schema.ts, videos.schema.ts, etc.
+    │   │   └── schema/                  # users, videos, interviews, weaknesses, quiz_submissions, elearning_progress
     │   ├── middleware/                  # Firebase JWT token verification middleware
     │   ├── integrations/                # Gemini AI, Deepgram STT, YouTube API clients
     │   ├── services/                    # Domain controllers & routes (User, Elearning, Interview, Content, Evaluation)
@@ -115,6 +116,7 @@ CREATE DATABASE interview;
    FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nYOUR_KEY_HERE\n-----END PRIVATE KEY-----\n"
 
    GEMINI_API_KEY=your_gemini_api_key
+   GEMINI_MODEL=gemini-2.5-flash
    DEEPGRAM_API_KEY=your_deepgram_api_key
    YOUTUBE_API_KEY=your_youtube_api_key
    ```
@@ -171,6 +173,38 @@ CREATE DATABASE interview;
 - `npm run dev`: Starts Vite dev server on `http://localhost:3000`.
 - `npm run build`: Compiles TypeScript and builds production bundle in `dist/`.
 - `npm run preview`: Previews local production build.
+
+---
+
+## 🔄 End-to-End Platform Flow
+
+```mermaid
+flowchart TD
+    A["Landing & Firebase Auth (Google / Email)"] --> B["Dashboard (Telemetry, Score Trend & Focus Areas)"]
+    B -->|Track A| C["Adaptive E-Learning (/e-learning)"]
+    B -->|Track B| D["Mock Interview Room (/interview)"]
+    B --> E["History (/history) & Settings (/settings)"]
+
+    C --> C1["8-Video Sequential Locked Curriculum (YouTube + MySQL L1 Cache)"]
+    C1 --> C2["Pass 4-Q Video Test (>= 80%) to Unlock Next Video"]
+    C2 -->|All 8 Completed| C3["20-Question Master Quiz"]
+    C3 -->|Ready for Interview| D
+
+    D --> D1["10-15 Questions (Optional Resume 4-5 Qs + Job Description)"]
+    D1 --> D2["Voice (Deepgram STT), Type, or 16-Language Code Editor (2+ Coding Qs)"]
+    D2 --> D3["Full-Session Tri-Factor Evaluation (50% Tech + 30% Comp + 20% Comm)"]
+
+    D3 -->|Score >= 80%| F["Mastery Achieved -> Resolve Weakness & Update Trend"]
+    D3 -->|Score < 80%| G["Log Active Weakness in MySQL -> Dashboard Focus Areas"]
+    G -->|Launch Remediation| C
+```
+
+---
+
+## 📚 Additional Documentation
+- [SETUP.md](SETUP.md) — Detailed local setup & troubleshooting guide
+- [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md) — Complete implementation summary & plugin/SDK reference
+- [academic_defense_diagrams.md](academic_defense_diagrams.md) — Mermaid architecture, sequence, ER diagrams & comparison table
 
 ---
 
