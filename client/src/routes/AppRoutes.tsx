@@ -5,11 +5,13 @@ import LandingView from '../pages/Landing/LandingView';
 import Dashboard from '../pages/Dashboard/Dashboard';
 import InterviewRoom from '../pages/Interview/InterviewRoom';
 import ELearningView from '../pages/ELearning/ELearningView';
+import SettingsView from '../pages/Settings/SettingsView';
+import HistoryView from '../pages/History/HistoryView';
 
 function ProtectedRoute({ children }: { children: JSX.Element }) {
-  const { user, loading } = useAuth();
+  const { user, initializing } = useAuth();
 
-  if (loading) {
+  if (initializing) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-700 font-sans">
         <div className="flex items-center gap-3.5 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-slate-200/50">
@@ -24,9 +26,9 @@ function ProtectedRoute({ children }: { children: JSX.Element }) {
 }
 
 export default function AppRoutes() {
-  const { user, loading } = useAuth();
+  const { user, initializing } = useAuth();
 
-  if (loading) {
+  if (initializing) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-700 font-sans">
         <div className="flex items-center gap-3.5 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-slate-200/50">
@@ -64,6 +66,22 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <ELearningView />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <SettingsView />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/history"
+        element={
+          <ProtectedRoute>
+            <HistoryView />
           </ProtectedRoute>
         }
       />

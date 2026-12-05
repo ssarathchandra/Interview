@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 export interface UseSpeechReturn {
   isSpeaking: boolean;
   supported: boolean;
-  speak: (text: string) => void;
+  speak: (text: string, rate?: number) => void;
   cancel: () => void;
 }
 
@@ -44,14 +44,14 @@ export const useSpeech = (): UseSpeechReturn => {
   }, [supported]);
 
   const speak = useCallback(
-    (text: string) => {
+    (text: string, rate = 1.0) => {
       if (!supported || !text) return;
 
       // Cancel any ongoing speech
       window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.0;
+      utterance.rate = rate;
       utterance.pitch = 1.0;
       utterance.volume = 1.0;
 

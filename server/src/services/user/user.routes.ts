@@ -1,12 +1,23 @@
-
 import { Router } from 'express';
 import { verifyToken } from '../../middleware/auth.middleware';
-import { syncUser } from './user.controller';
+import {
+  deleteWeakness,
+  getDashboard,
+  getSettings,
+  resetHistory,
+  resolveWeakness,
+  syncUser,
+  updateSettings,
+} from './user.controller';
 
 const router = Router();
 
-// POST /api/users/sync
-// Protected by verifyToken middleware
 router.post('/sync', verifyToken, syncUser);
+router.get('/dashboard', verifyToken, getDashboard);
+router.get('/settings', verifyToken, getSettings);
+router.put('/settings', verifyToken, updateSettings);
+router.delete('/history', verifyToken, resetHistory);
+router.patch('/weaknesses/:id/resolve', verifyToken, resolveWeakness);
+router.delete('/weaknesses/:id', verifyToken, deleteWeakness);
 
 export default router;

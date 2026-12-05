@@ -28,6 +28,7 @@ interface UserProfile {
 interface AuthContextType {
   user: User | null;
   dbUser: UserProfile | null;
+  initializing: boolean;
   loading: boolean;
   authError: string | null;
   loginWithGoogle: () => Promise<void>;
@@ -40,10 +41,43 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function formatFirebaseAuthError(error: any, mode: 'signin' | 'signup' | 'google'): string {
+  const code = error?.code || '';
+  if (code === 'auth/operation-not-allowed') {
+    return 'Email/Password sign-in is not enabled in Firebase Console. Enable it under Authentication → Sign-in method, or use Continue with Google.';
+  }
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return 'Invalid email or password. If you are new here, switch to the Sign Up tab to create an account.';
+  }
+  if (code === 'auth/email-already-in-use') {
+    return 'An account with this email already exists. Switch to Sign In instead.';
+  }
+  if (code === 'auth/weak-password') {
+    return 'Password must be at least 6 characters long.';
+  }
+  if (code === 'auth/invalid-email') {
+    return 'Please enter a valid email address.';
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Too many failed attempts. Please wait a moment and try again.';
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Sign in cancelled: The Google popup window was closed before completing auth.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return 'Firebase Configuration Error: This domain (localhost) is not authorized in your Firebase Console.';
+  }
+  if (mode === 'signup') {
+    return error?.message || 'Sign up failed. Please check your details and try again.';
+  }
+  return error?.message || 'Authentication failed. Please check your credentials.';
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [dbUser, setDbUser] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [initializing, setInitializing] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const clearAuthError = () => setAuthError(null);
@@ -69,7 +103,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else {
         setDbUser(null);
       }
-      setLoading(false);
+      setInitializing(false);
     });
 
     return () => unsubscribe();
@@ -84,13 +118,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await syncWithBackend();
     } catch (error: any) {
       console.error('Google Real Authentication Error:', error);
-      if (error.code === 'auth/popup-closed-by-user') {
-        setAuthError('Sign in cancelled: The Google popup window was closed before completing auth.');
-      } else if (error.code === 'auth/unauthorized-domain') {
-        setAuthError('Firebase Configuration Error: This domain (localhost) is not authorized in your Firebase Console.');
-      } else {
-        setAuthError(error.message || 'Real Google authentication failed. Please check your credentials.');
-      }
+      setAuthError(formatFirebaseAuthError(error, 'google'));
     } finally {
       setLoading(false);
     }
@@ -100,12 +128,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     setAuthError(null);
     try {
-      const result = await signInWithEmailAndPassword(auth, email, pass);
+      const result = await signInWithEmailAndPassword(auth, email.trim(), pass);
       setUser(result.user);
       await syncWithBackend();
     } catch (error: any) {
       console.error('Email Real Authentication Error:', error);
-      setAuthError(error.message || 'Authentication failed. Please check your email and password.');
+      setAuthError(formatFirebaseAuthError(error, 'signin'));
     } finally {
       setLoading(false);
     }
@@ -115,12 +143,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     setAuthError(null);
     try {
-      const result = await createUserWithEmailAndPassword(auth, email, pass);
+      const result = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       setUser(result.user);
       await syncWithBackend();
     } catch (error: any) {
       console.error('Signup Real Authentication Error:', error);
-      setAuthError(error.message || 'Signup failed. Please try again.');
+      setAuthError(formatFirebaseAuthError(error, 'signup'));
     } finally {
       setLoading(false);
     }
@@ -145,6 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         dbUser,
+        initializing,
         loading,
         authError,
         loginWithGoogle,

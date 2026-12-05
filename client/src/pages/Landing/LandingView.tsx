@@ -219,6 +219,38 @@ export const LandingView: React.FC = () => {
                 </span>
               </div>
 
+              {/* Email Mode Tabs */}
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSignUp(false);
+                    clearAuthError();
+                  }}
+                  className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                    !isSignUp
+                      ? 'bg-white text-indigo-600 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSignUp(true);
+                    clearAuthError();
+                  }}
+                  className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                    isSignUp
+                      ? 'bg-white text-indigo-600 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  Sign Up
+                </button>
+              </div>
+
               {/* Email & Password Form */}
               <form onSubmit={handleEmailAuthSubmit} className="space-y-4">
                 <div>
@@ -240,13 +272,14 @@ export const LandingView: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    Password
+                    Password {isSignUp && <span className="text-slate-400 font-normal normal-case">(min 6 characters)</span>}
                   </label>
                   <div className="relative flex items-center">
                     <Lock className="absolute left-3.5 w-4 h-4 text-slate-400" />
                     <input
                       type="password"
                       required
+                      minLength={6}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, AlertTriangle, CheckCircle2, ArrowRight, Award, Zap, BookOpen } from 'lucide-react';
+import { X, AlertTriangle, CheckCircle2, ArrowRight, Award, Zap, BookOpen, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export interface EvaluationData {
@@ -48,6 +48,33 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
     onClose();
     const primaryWeakness = weaknesses[0]?.topic || 'React Fundamentals';
     navigate(`/e-learning?topic=${encodeURIComponent(primaryWeakness)}`);
+  };
+
+  const handleDownloadReport = () => {
+    const lines = [
+      `# PrepMind AI — Diagnostic Evaluation Report`,
+      `**Overall Composite Score:** ${overallScore}%`,
+      `**Technical Accuracy:** ${evaluationData.technicalAccuracyScore ?? overallScore}%`,
+      `**Vocal Fluency / Communication:** ${commScore}%`,
+      ``,
+      evaluationData.detailedFeedback ? `## Executive Summary\n${evaluationData.detailedFeedback}\n` : '',
+      evaluationData.keyStrengths?.length
+        ? `## Key Strengths\n${evaluationData.keyStrengths.map((s) => `- ${s}`).join('\n')}\n`
+        : '',
+      weaknesses.length
+        ? `## Detected Knowledge Gaps\n${weaknesses
+            .map((w) => `- **${w.topic}** (${w.severity || 'medium'}): ${w.description}`)
+            .join('\n')}\n`
+        : '',
+    ].filter(Boolean);
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `prepmind-diagnostic-${Date.now()}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -189,12 +216,21 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
 
         {/* Footer Actions */}
         <div className="p-4 border-t border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <button
-            onClick={onClose}
-            className="btn-ghost-maven text-xs font-semibold w-full sm:w-auto"
-          >
-            Close Report
-          </button>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              onClick={onClose}
+              className="btn-ghost-maven text-xs font-semibold flex-1 sm:flex-none"
+            >
+              Close Report
+            </button>
+            <button
+              onClick={handleDownloadReport}
+              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export</span>
+            </button>
+          </div>
           <button
             onClick={handleGenerateRemediation}
             className="btn-primary-maven text-xs font-bold uppercase tracking-wider w-full sm:w-auto"
