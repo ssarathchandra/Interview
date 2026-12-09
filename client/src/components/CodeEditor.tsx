@@ -192,9 +192,9 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   };
 
   return (
-    <div className="w-full rounded-2xl border border-slate-300 bg-slate-950 text-slate-100 overflow-hidden shadow-md text-left">
+    <div className="w-full rounded-2xl border border-ink-700 bg-ink-950 text-slate-100 overflow-hidden shadow-lift text-left">
       {/* Editor Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-ink-900 border-b border-ink-800">
         <div className="flex items-center gap-2.5">
           <Code2 className="w-4 h-4 text-indigo-400" />
           <select
@@ -247,7 +247,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
       <div className="flex font-mono text-xs sm:text-sm leading-6 max-h-96 overflow-auto">
         <div
           aria-hidden="true"
-          className="select-none py-3 px-3 text-right text-slate-500 bg-slate-900/60 border-r border-slate-800/80 shrink-0"
+          className="select-none py-3 px-3 text-right text-ink-500 bg-ink-900/60 border-r border-ink-800/80 shrink-0"
         >
           {Array.from({ length: lineCount }).map((_, idx) => (
             <div key={idx}>{idx + 1}</div>
@@ -266,7 +266,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
 
       {/* Console Output (when JS executed) */}
       {consoleOutput !== null && (
-        <div className="px-4 py-3 bg-slate-900 border-t border-slate-800 font-mono text-xs space-y-1">
+        <div className="px-4 py-3 bg-ink-900 border-t border-ink-800 font-mono text-xs space-y-1">
           <div className="flex items-center gap-1.5 text-slate-400 text-[10px] font-bold uppercase">
             <Terminal className="w-3.5 h-3.5 text-emerald-400" />
             <span>Sandbox Output</span>
