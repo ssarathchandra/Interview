@@ -52,7 +52,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
 
   const handleDownloadReport = () => {
     const lines = [
-      `# PrepMind AI — Diagnostic Evaluation Report`,
+      `# SkillForge AI — Diagnostic Evaluation Report`,
       `**Overall Composite Score:** ${overallScore}%`,
       `**Technical Accuracy:** ${evaluationData.technicalAccuracyScore ?? overallScore}%`,
       `**Vocal Fluency / Communication:** ${commScore}%`,
@@ -72,7 +72,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `prepmind-diagnostic-${Date.now()}.md`;
+    a.download = `SkillForge-diagnostic-${Date.now()}.md`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -246,3 +246,4 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
 };
 
 export default FeedbackModal;
+

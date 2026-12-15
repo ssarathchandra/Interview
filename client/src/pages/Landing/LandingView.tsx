@@ -1,35 +1,79 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Sparkles,
   ArrowRight,
-  ShieldCheck,
-  Zap,
-  Award,
   Lock,
   Mail,
   AlertCircle,
   X,
-  Mic,
-  BookOpen,
   CheckCircle2,
-  Play,
-  Activity,
-  Layers,
-  Star,
+  ChevronDown,
 } from 'lucide-react';
 
+const PREVIEW_TABS = [
+  {
+    id: 'interview',
+    label: 'Mock interview',
+    heading: 'Voice, text, and live coding in one split workspace.',
+    body: 'Answer 10–15 questions calibrated to your role, job description, and resume. Includes at least 2 coding challenges in a 16-language editor.',
+    rows: [
+      { label: 'Question 4 of 12 · Live Coding Challenge', value: 'JavaScript / Python / Go…' },
+      { label: 'Resume Deep Dive (4–5 questions)', value: 'From your uploaded PDF' },
+      { label: 'End-of-session rubric', value: '50% Tech · 30% Comp · 20% Comm' },
+    ],
+  },
+  {
+    id: 'learning',
+    label: '8-video path',
+    heading: 'Master one topic at a time—no skipping ahead.',
+    body: 'Every topic builds an 8-video sequence. Pass each 4-question check (80%+) to unlock the next video, then clear the 20-question master quiz.',
+    rows: [
+      { label: 'Videos 1 – 8', value: 'Unlocked sequentially' },
+      { label: 'Progress persistence', value: 'Saved per topic' },
+      { label: 'Master Quiz (20 questions)', value: 'Unlocks Interview Room' },
+    ],
+  },
+  {
+    id: 'focus',
+    label: 'Focus areas',
+    heading: 'Every weak answer turns into a concrete follow-up.',
+    body: 'Questions scored below 80% are logged as open focus areas on your dashboard with a direct link to the exact video and quiz you need.',
+    rows: [
+      { label: 'Automated gap detection', value: 'Triggered below 80%' },
+      { label: 'One-click remediation', value: 'Video + verification quiz' },
+      { label: 'Downloadable reports', value: 'Markdown transcript export' },
+    ],
+  },
+];
+
+const FAQS = [
+  {
+    q: 'How are mock interview answers scored?',
+    a: 'All answers are evaluated together at the end of the session across Technical Accuracy (50%), Completeness (30%), and Communication (20%). Skipped or empty responses are scored 0.',
+  },
+  {
+    q: 'Can I upload my resume before starting?',
+    a: 'Yes. Upload a PDF, TXT, or MD file (or paste text in Settings) to get 4–5 questions grounded directly in your past projects.',
+  },
+  {
+    q: 'Do I have to use a microphone?',
+    a: 'No. You can switch between Voice, Type Answer, and the 16-language Code Editor on any question.',
+  },
+];
+
 export const LandingView: React.FC = () => {
-  const { loginWithGoogle, loginWithEmail, signupWithEmail, loading, authError, clearAuthError } = useAuth();
+  const { loginWithGoogle, loginWithEmail, signupWithEmail, loading, authError, clearAuthError } =
+    useAuth();
 
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
+  const [activeTab, setActiveTab] = useState<string>('interview');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const handleEmailAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
-
     if (isSignUp) {
       await signupWithEmail(email, password);
     } else {
@@ -38,156 +82,134 @@ export const LandingView: React.FC = () => {
   };
 
   const scrollToAuth = () => {
-    const el = document.getElementById('auth-section');
-    el?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('auth-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const currentTab = PREVIEW_TABS.find((t) => t.id === activeTab) || PREVIEW_TABS[0]!;
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-indigo-500 selection:text-white relative overflow-hidden font-sans">
-      {/* Soft Top Mesh Gradient */}
-      <div className="absolute top-0 left-0 right-0 h-[600px] bg-gradient-to-b from-indigo-50/70 via-white to-transparent pointer-events-none -z-10" />
-      <div className="absolute top-20 right-10 w-96 h-96 bg-indigo-100/40 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-10 left-10 w-96 h-96 bg-purple-100/30 rounded-full blur-3xl pointer-events-none -z-10" />
-
+    <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 flex flex-col justify-between font-sans">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-200">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-bold tracking-tight text-slate-900">
-                PrepMind<span className="text-indigo-600">.ai</span>
-              </span>
-              <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/60 hidden sm:inline-block">
-                SaaS Edition
-              </span>
-            </div>
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-sm border-b border-zinc-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo.jpg"
+              alt="SkillForge"
+              className="w-7 h-7 rounded-lg object-cover border border-zinc-200"
+            />
+            <span className="text-base font-semibold tracking-tight text-zinc-900">
+              SkillForge
+            </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
-            <a href="#features" className="hover:text-indigo-600 transition-colors">
-              Features
+          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-500">
+            <a href="#how-it-works" className="hover:text-zinc-900 transition-colors">
+              How it works
             </a>
-            <a href="#curriculum" className="hover:text-indigo-600 transition-colors">
-              Adaptive Loop
+            <a href="#preview" className="hover:text-zinc-900 transition-colors">
+              Product
             </a>
-            <a href="#auth-section" className="hover:text-indigo-600 transition-colors">
-              Portal
+            <a href="#faq" className="hover:text-zinc-900 transition-colors">
+              FAQ
             </a>
-          </div>
+          </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={() => {
                 setIsSignUp(false);
                 scrollToAuth();
               }}
-              className="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-3 py-1.5 transition-colors hidden sm:block"
+              className="text-xs font-medium text-zinc-600 hover:text-zinc-900 px-2.5 py-1.5 hidden sm:block"
             >
-              Sign In
+              Sign in
             </button>
             <button
               onClick={() => {
                 setIsSignUp(true);
                 scrollToAuth();
               }}
-              className="btn-primary-maven text-xs py-2 px-4"
+              className="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors"
             >
-              Get Started Free <ArrowRight className="w-3.5 h-3.5" />
+              Get started
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Hero & Auth Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-8 py-12 lg:py-16 my-auto w-full space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Hero Left Column (7 Cols) */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-xs font-bold text-indigo-700">
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>NEXT-GEN ADAPTIVE INTERVIEW PLATFORM</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
-              Master your technical interviews with <span className="gradient-text-maven">adaptive AI simulations.</span>
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-12 lg:py-20 w-full space-y-24">
+        {/* Hero + Auth */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <h1 className="font-serif-display text-5xl sm:text-6xl tracking-tight text-zinc-900 leading-[1.06] max-w-xl">
+              Technical interview prep that finds and fixes your weak spots.
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-              Target your engineering blindspots with personalized video curriculums, live spoken mock interviews, and automated rubric assessments.
+            <p className="text-base text-zinc-600 max-w-lg leading-relaxed">
+              Practice 10–15 question interviews with voice and a 16-language code editor, then drill missing concepts through an 8-video locked study path.
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-4">
-              <button onClick={scrollToAuth} className="btn-primary-maven text-sm px-6 py-3">
-                Start Practicing Free <ArrowRight className="w-4 h-4 ml-1" />
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={scrollToAuth}
+                className="px-5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium transition-colors flex items-center gap-2"
+              >
+                <span>Start practicing</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
               <a
-                href="#features"
-                className="btn-ghost-maven text-sm px-5 py-3"
+                href="#preview"
+                className="px-4 py-2.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 text-sm font-medium transition-colors"
               >
-                Browse Syllabus
+                See how it works
               </a>
             </div>
 
-            <div className="pt-4 grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-slate-200 max-w-xl text-xs font-semibold text-slate-600">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Real-Time Voice AI</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Targeted Video Loops</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Staff+ Rubrics</span>
-              </div>
+            <div className="pt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-zinc-200 max-w-lg text-xs text-zinc-500">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                Resume-aware questions
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                16-language code editor
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                20-question master quiz
+              </span>
             </div>
           </div>
 
-          {/* Auth Card Right Column (5 Cols) */}
+          {/* Sign-In / Sign-Up Card */}
           <div id="auth-section" className="lg:col-span-5 w-full">
-            <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-xl shadow-slate-200/50 space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900">
-                    {isSignUp ? 'Create your account' : 'Welcome back'}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {isSignUp ? 'Track your interview progress and gaps' : 'Access your console & simulations'}
-                  </p>
-                </div>
-                <button
-                  onClick={() => {
-                    setIsSignUp(!isSignUp);
-                    clearAuthError();
-                  }}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-                >
-                  {isSignUp ? 'Sign In →' : 'Sign Up →'}
-                </button>
+            <div className="p-6 sm:p-7 rounded-2xl bg-white border border-zinc-200 shadow-sm space-y-5">
+              <div>
+                <h2 className="text-lg font-semibold text-zinc-900">
+                  {isSignUp ? 'Create an account' : 'Sign in to SkillForge'}
+                </h2>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  Save interview transcripts, scores, and study progress.
+                </p>
               </div>
 
-              {/* Error Banner */}
               {authError && (
-                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-start justify-between gap-2 text-xs">
+                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-start justify-between gap-2 text-xs">
                   <div className="flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{authError}</span>
                   </div>
-                  <button onClick={clearAuthError} className="text-rose-500 hover:text-rose-700">
+                  <button onClick={clearAuthError}>
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               )}
 
-              {/* Google OAuth Button */}
               <button
                 onClick={loginWithGoogle}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-xs transition-all transform hover:-translate-y-0.5 disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 font-medium text-sm transition-colors disabled:opacity-50"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -212,28 +234,25 @@ export const LandingView: React.FC = () => {
 
               <div className="relative flex items-center justify-center">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200" />
+                  <div className="w-full border-t border-zinc-200" />
                 </div>
-                <span className="relative px-3 bg-white text-xs uppercase font-semibold text-slate-400">
-                  or with email
+                <span className="relative px-3 bg-white text-[11px] uppercase tracking-wider text-zinc-400">
+                  or
                 </span>
               </div>
 
-              {/* Email Mode Tabs */}
-              <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+              <div className="grid grid-cols-2 p-1 rounded-lg bg-zinc-100">
                 <button
                   type="button"
                   onClick={() => {
                     setIsSignUp(false);
                     clearAuthError();
                   }}
-                  className={`py-2 rounded-lg text-xs font-bold transition-all ${
-                    !isSignUp
-                      ? 'bg-white text-indigo-600 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
+                  className={`py-1.5 rounded-md text-xs font-medium transition-all ${
+                    !isSignUp ? 'bg-white text-zinc-900 shadow-2xs' : 'text-zinc-500'
                   }`}
                 >
-                  Sign In
+                  Sign in
                 </button>
                 <button
                   type="button"
@@ -241,41 +260,36 @@ export const LandingView: React.FC = () => {
                     setIsSignUp(true);
                     clearAuthError();
                   }}
-                  className={`py-2 rounded-lg text-xs font-bold transition-all ${
-                    isSignUp
-                      ? 'bg-white text-indigo-600 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
+                  className={`py-1.5 rounded-md text-xs font-medium transition-all ${
+                    isSignUp ? 'bg-white text-zinc-900 shadow-2xs' : 'text-zinc-500'
                   }`}
                 >
-                  Sign Up
+                  Sign up
                 </button>
               </div>
 
-              {/* Email & Password Form */}
-              <form onSubmit={handleEmailAuthSubmit} className="space-y-4">
+              <form onSubmit={handleEmailAuthSubmit} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    Email Address
-                  </label>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1">Email</label>
                   <div className="relative flex items-center">
-                    <Mail className="absolute left-3.5 w-4 h-4 text-slate-400" />
+                    <Mail className="absolute left-3 w-4 h-4 text-zinc-400" />
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="engineer@company.com"
-                      className="input-maven w-full pl-10 text-sm"
+                      placeholder="you@example.com"
+                      className="input-maven w-full pl-9 py-2 text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    Password {isSignUp && <span className="text-slate-400 font-normal normal-case">(min 6 characters)</span>}
+                  <label className="block text-xs font-medium text-zinc-700 mb-1">
+                    Password {isSignUp && <span className="text-zinc-400">(min 6 chars)</span>}
                   </label>
                   <div className="relative flex items-center">
-                    <Lock className="absolute left-3.5 w-4 h-4 text-slate-400" />
+                    <Lock className="absolute left-3 w-4 h-4 text-zinc-400" />
                     <input
                       type="password"
                       required
@@ -283,7 +297,7 @@ export const LandingView: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="input-maven w-full pl-10 text-sm"
+                      className="input-maven w-full pl-9 py-2 text-sm"
                     />
                   </div>
                 </div>
@@ -291,77 +305,124 @@ export const LandingView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-primary-maven w-full py-3 text-sm"
+                  className="btn-primary-maven w-full py-2.5"
                 >
-                  {loading ? 'Authenticating...' : isSignUp ? 'Create Engineer Profile' : 'Sign In with Email'}
+                  {loading
+                    ? 'Please wait...'
+                    : isSignUp
+                    ? 'Create account'
+                    : 'Sign in with email'}
                 </button>
               </form>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Feature Highlights Grid */}
-        <section id="features" className="pt-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+        {/* How it works (3 steps, clean flat border) */}
+        <section id="how-it-works" className="grid grid-cols-1 md:grid-cols-3 border border-zinc-200 bg-white rounded-2xl divide-y md:divide-y-0 md:divide-x divide-zinc-200">
+          <div className="p-6 space-y-2">
+            <span className="text-xs font-medium text-zinc-400 tabular-nums">01</span>
+            <h3 className="text-sm font-semibold text-zinc-900">Run a full interview</h3>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              Answer 10–15 tailored questions by voice, text, or code—including resume deep-dives and coding problems.
+            </p>
+          </div>
+          <div className="p-6 space-y-2">
+            <span className="text-xs font-medium text-zinc-400 tabular-nums">02</span>
+            <h3 className="text-sm font-semibold text-zinc-900">Pinpoint what you missed</h3>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              Review per-question scores across Technical Accuracy, Completeness, and Communication. Gaps under 80% are saved automatically.
+            </p>
+          </div>
+          <div className="p-6 space-y-2">
+            <span className="text-xs font-medium text-zinc-400 tabular-nums">03</span>
+            <h3 className="text-sm font-semibold text-zinc-900">Clear the 8-video path</h3>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              Work through 8 locked tutorials and a 20-question master quiz to close each gap before your next mock round.
+            </p>
+          </div>
+        </section>
+
+        {/* Interactive Product Preview */}
+        <section id="preview" className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">
-                CORE CAPABILITIES
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-                Everything you need to crack senior engineering rounds.
+              <h2 className="font-serif-display text-3xl sm:text-4xl text-zinc-900">
+                Inside the workspace
               </h2>
+              <p className="text-sm text-zinc-500 mt-1">
+                Built around real coding, spoken practice, and structured follow-ups.
+              </p>
             </div>
-            <span className="text-xs font-semibold text-slate-500">FAANG & TIER-1 BENCHMARKS</span>
+            <div className="inline-flex p-1 rounded-lg bg-zinc-100 border border-zinc-200 w-fit">
+              {PREVIEW_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                    activeTab === tab.id ? 'bg-white text-zinc-900 shadow-2xs' : 'text-zinc-500'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Feature 1 */}
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 card-maven-hover space-y-3 shadow-sm">
-              <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-                <Mic className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900">Live Spoken Voice Mock</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Experience real-time verbal technical questions. Our low-latency voice engine analyzes your speech cadence, confidence, and STAR response structure.
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-8 rounded-2xl bg-white border border-zinc-200">
+            <div className="lg:col-span-6 space-y-3">
+              <h3 className="text-xl font-semibold text-zinc-900">{currentTab.heading}</h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">{currentTab.body}</p>
             </div>
 
-            {/* Feature 2 */}
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 card-maven-hover space-y-3 shadow-sm">
-              <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900">Adaptive Video Curriculum</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Discovered gaps trigger targeted video playlists and syllabus checklists. Complete interactive written assessments with NLP verification.
-              </p>
+            <div className="lg:col-span-6 divide-y divide-zinc-200 border border-zinc-200 rounded-xl bg-zinc-50 overflow-hidden">
+              {currentTab.rows.map((r, i) => (
+                <div key={i} className="px-4 py-3 flex items-center justify-between gap-4 text-xs">
+                  <span className="text-zinc-600">{r.label}</span>
+                  <span className="font-medium text-zinc-900 tabular-nums">{r.value}</span>
+                </div>
+              ))}
             </div>
+          </div>
+        </section>
 
-            {/* Feature 3 */}
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 card-maven-hover space-y-3 shadow-sm">
-              <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
-                <Activity className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900">Detailed Diagnostic Rubrics</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Receive instant score breakdowns across Technical Accuracy, Communication Fluency, and Architecture Depth with actionable remediation tips.
-              </p>
-            </div>
+        {/* FAQ */}
+        <section id="faq" className="max-w-2xl mx-auto w-full space-y-5">
+          <h2 className="font-serif-display text-3xl text-zinc-900 text-center">
+            Frequently asked questions
+          </h2>
+          <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-2xl bg-white overflow-hidden">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={idx}>
+                  <button
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-zinc-50 transition-colors"
+                  >
+                    <span className="text-sm font-medium text-zinc-900">{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-zinc-400 shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-6 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-800">PrepMind AI</span>
-            <span>·</span>
-            <span>Adaptive Interview &amp; E-Learning Platform</span>
-          </div>
-          <div>
-            © 2026 PrepMind AI Platform. All rights reserved.
-          </div>
+      <footer className="border-t border-zinc-200 bg-white py-6 text-xs text-zinc-500">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 flex items-center justify-between">
+          <span className="font-medium text-zinc-800">SkillForge</span>
+          <span>© 2026 SkillForge</span>
         </div>
       </footer>
     </div>

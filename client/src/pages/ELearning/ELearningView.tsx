@@ -1,16 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ApiClient from '../../services/api';
+import AppShell from '../../components/AppShell';
 import FeedbackModal, { EvaluationData } from '../../components/FeedbackModal';
 import {
   Search,
-  BookOpen,
   PlayCircle,
   Loader2,
-  ArrowLeft,
-  Sparkles,
   ChevronRight,
-  Layers,
   CheckCircle2,
   ClipboardCheck,
   Award,
@@ -83,7 +80,6 @@ export const ELearningView: React.FC = () => {
   const [completedModules, setCompletedModules] = useState<number[]>([]);
   const [videoCached, setVideoCached] = useState<boolean>(false);
 
-  // Per-video & Master Quiz state
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [isLoadingQuiz, setIsLoadingQuiz] = useState<boolean>(false);
@@ -302,652 +298,486 @@ export const ELearningView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-4 md:p-8 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+    <AppShell
+      title="Learning Path"
+      subtitle={
+        viewState === 'learning'
+          ? `${activeTopic} · ${completedModules.length}/${syllabusList.length} completed`
+          : '8-video sequential curriculum and 20-question master quiz'
+      }
+      actions={
+        viewState === 'learning' ? (
+          <button onClick={() => setViewState('input')} className="btn-ghost-maven text-xs">
+            Change topic
+          </button>
+        ) : undefined
+      }
+    >
       <FeedbackModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         evaluationData={evaluationResult}
       />
 
-      <div className="max-w-7xl mx-auto w-full space-y-6">
-        {/* Navigation Top Bar */}
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white border border-transparent hover:border-slate-200 transition-colors text-xs font-semibold shadow-xs"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to Dashboard
-          </button>
+      {viewState === 'input' && (
+        <div className="max-w-xl mx-auto py-12 space-y-6">
+          <div className="space-y-2">
+            <h2 className="font-serif-display text-4xl text-zinc-900">
+              Pick a topic to master.
+            </h2>
+            <p className="text-sm text-zinc-500">
+              Get 8 sequential tutorials with a gated check after each video, followed by a 20-question master quiz.
+            </p>
+          </div>
 
-          <div className="flex items-center gap-2">
-            {viewState === 'learning' && (
-              <span className="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1 rounded-full">
-                Progress: {completedModules.length} / {syllabusList.length} Videos
-              </span>
-            )}
-            <span className="badge-maven-indigo text-xs font-bold uppercase px-3 py-1 rounded-full flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5" /> Adaptive E-Learning Engine
-            </span>
+          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1 flex items-center">
+              <Search className="absolute left-3.5 w-4 h-4 text-zinc-400" />
+              <input
+                type="text"
+                value={topicInput}
+                onChange={(e) => setTopicInput(e.target.value)}
+                placeholder="e.g. Distributed Consensus, React Fiber, PostgreSQL Indexing"
+                className="input-maven w-full pl-10 pr-4 py-2.5 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isGeneratingSyllabus || !topicInput.trim()}
+              className="btn-primary-maven py-2.5 px-5 shrink-0"
+            >
+              {isGeneratingSyllabus ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Loading...</span>
+                </>
+              ) : (
+                <>
+                  <span>Start</span>
+                  <ChevronRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="flex flex-wrap gap-2">
+            {[
+              'Distributed Consensus (Raft/Paxos)',
+              'React Fiber & Reconciliation',
+              'PostgreSQL Query Optimization',
+              'Event-Driven Microservices',
+            ].map((tag, idx) => (
+              <button
+                key={idx}
+                onClick={() => setTopicInput(tag)}
+                className="text-xs px-3 py-1.5 rounded-lg bg-white text-zinc-700 hover:border-zinc-400 border border-zinc-200 transition-colors"
+              >
+                {tag}
+              </button>
+            ))}
           </div>
         </div>
+      )}
 
-        {/* State 1: Search Input */}
-        {viewState === 'input' && (
-          <div className="flex flex-col items-center justify-center py-16 px-4 text-center max-w-2xl mx-auto space-y-8">
-            <div className="p-4 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 shadow-sm">
-              <Sparkles className="w-8 h-8" />
-            </div>
-
-            <div className="space-y-3">
-              <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-                What concept do you want to <span className="gradient-text-maven">master today?</span>
-              </h2>
-              <p className="text-slate-600 text-sm md:text-base leading-relaxed max-w-lg mx-auto">
-                Unlock an 8-video progressive curriculum with gated quizzes after every video, followed by a 20-question Master Quiz before entering the Interview Room.
-              </p>
-            </div>
-
-            <form onSubmit={handleSearchSubmit} className="w-full relative group">
-              <div className="relative flex flex-col sm:flex-row items-stretch gap-2">
-                <div className="relative flex-1 flex items-center">
-                  <Search className="absolute left-4 w-5 h-5 text-slate-400 group-focus-within:text-indigo-600 transition-colors" />
-                  <input
-                    type="text"
-                    value={topicInput}
-                    onChange={(e) => setTopicInput(e.target.value)}
-                    placeholder="e.g. Distributed Consensus, React Fiber Architecture, PostgreSQL Indexing..."
-                    className="input-maven w-full pl-11 pr-4 py-3.5 text-sm shadow-xs"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={isGeneratingSyllabus || !topicInput.trim()}
-                  className="btn-primary-maven py-3.5 px-6 text-xs font-bold uppercase tracking-wider whitespace-nowrap"
-                >
-                  {isGeneratingSyllabus ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Curating 8 Videos...</span>
-                    </>
+      {viewState === 'learning' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 8 cols */}
+          <div className="lg:col-span-8 space-y-4">
+            {learningStage === 'WATCHING' && (
+              <>
+                <div className="bg-white border border-zinc-200 rounded-xl p-4 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <span className="text-[11px] text-zinc-500">
+                      Video {activeSyllabusIndex + 1} of {syllabusList.length}
+                      {videoCached ? ' · Cached' : ''}
+                    </span>
+                    <h3 className="text-sm font-semibold text-zinc-900 truncate">
+                      {activeModule?.title || activeVideo?.title}
+                    </h3>
+                  </div>
+                  {completedModules.includes(activeSyllabusIndex) ? (
+                    <span className="text-xs font-medium text-emerald-700 flex items-center gap-1 shrink-0">
+                      <CheckCircle2 className="w-4 h-4" /> Done
+                    </span>
                   ) : (
-                    <>
-                      <span>Start Learning</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-              <span className="text-xs font-medium text-slate-500">Popular Tracks:</span>
-              {[
-                'Distributed Consensus (Raft/Paxos)',
-                'React Fiber & Reconciliation',
-                'PostgreSQL Query Optimization',
-                'Event-Driven Microservices',
-              ].map((tag, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setTopicInput(tag)}
-                  className="text-xs px-3 py-1 rounded-full bg-white text-slate-700 hover:text-indigo-600 hover:border-indigo-200 border border-slate-200 shadow-xs transition-colors font-medium"
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* State 2: 2-Column Sequential Learning & Master Quiz Layout */}
-        {viewState === 'learning' && (
-          <div className="space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                    Active 8-Part Curriculum
-                  </span>
-                  {videoCached && (
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      L1 Cache Hit
+                    <span className="text-xs font-medium text-zinc-500 flex items-center gap-1 shrink-0">
+                      <Unlock className="w-3.5 h-3.5" /> Unlocked
                     </span>
                   )}
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900 tracking-tight capitalize">
-                  {activeTopic}
-                </h3>
-              </div>
-              <button
-                onClick={() => setViewState('input')}
-                className="btn-ghost-maven text-xs font-semibold"
+
+                <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-zinc-200">
+                  <iframe
+                    src={activeVideoEmbedUrl}
+                    title={activeVideo?.title || 'Tutorial Video'}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+
+                <div className="p-4 rounded-xl bg-white border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h4 className="text-sm font-medium text-zinc-900">
+                      Verify video {activeSyllabusIndex + 1} (80%+ to unlock next)
+                    </h4>
+                    <p className="text-xs text-zinc-500">
+                      Complete the 4-question check after watching.
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleStartModuleQuiz}
+                    disabled={isLoadingQuiz}
+                    className="btn-primary-maven text-xs shrink-0"
+                  >
+                    {isLoadingQuiz ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Loading quiz...</span>
+                      </>
+                    ) : (
+                      <>
+                        <ClipboardCheck className="w-4 h-4" />
+                        <span>Take video test</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {learningStage === 'TESTING' && (
+              <form
+                onSubmit={handleSubmitModuleQuiz}
+                className="p-6 rounded-xl bg-white border border-zinc-200 space-y-5"
               >
-                Change Topic
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              {/* Left Column: Stage-driven Player / Module Test / Master Quiz (8 Cols) */}
-              <div className="lg:col-span-8 space-y-6">
-                {learningStage === 'WATCHING' && (
-                  <>
-                    <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                          VIDEO {activeSyllabusIndex + 1} OF {syllabusList.length}
-                        </span>
-                        <h4 className="text-base font-bold text-slate-900">
-                          {activeModule?.title || activeVideo?.title}
-                        </h4>
-                      </div>
-                      {completedModules.includes(activeSyllabusIndex) ? (
-                        <span className="badge-maven-emerald text-[10px] font-bold uppercase px-2.5 py-1 rounded-full flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Completed
-                        </span>
-                      ) : (
-                        <span className="badge-maven-indigo text-[10px] font-bold uppercase px-2.5 py-1 rounded-full flex items-center gap-1">
-                          <Unlock className="w-3.5 h-3.5" /> Unlocked
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-slate-200 shadow-md">
-                      <iframe
-                        src={activeVideoEmbedUrl}
-                        title={activeVideo?.title || 'Curriculum Lecture Player'}
-                        className="w-full h-full border-0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
-
-                    <div className="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900">
-                          Complete Video {activeSyllabusIndex + 1} Test (&ge; 80%) to Unlock Next Video
-                        </h4>
-                        <p className="text-xs text-slate-600 mt-0.5">
-                          Pass this module check to unlock Video {Math.min(syllabusList.length, activeSyllabusIndex + 2)} and progress toward the 20-question Master Quiz.
-                        </p>
-                      </div>
-                      <button
-                        onClick={handleStartModuleQuiz}
-                        disabled={isLoadingQuiz}
-                        className="btn-primary-maven py-2.5 px-5 text-xs font-bold uppercase tracking-wider shrink-0"
-                      >
-                        {isLoadingQuiz ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Loading Test...</span>
-                          </>
-                        ) : (
-                          <>
-                            <ClipboardCheck className="w-4 h-4" />
-                            <span>Take Video Test</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </>
-                )}
-
-                {learningStage === 'TESTING' && (
-                  <form
-                    onSubmit={handleSubmitModuleQuiz}
-                    className="p-6 md:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6"
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+                  <h3 className="text-sm font-semibold text-zinc-900">
+                    Video {activeSyllabusIndex + 1} check
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setLearningStage('WATCHING')}
+                    className="text-xs text-zinc-500 hover:text-zinc-900"
                   >
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                          VIDEO {activeSyllabusIndex + 1} VERIFICATION TEST
-                        </span>
-                        <h4 className="text-lg font-bold text-slate-900">
-                          {activeModule?.title}
-                        </h4>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setLearningStage('WATCHING')}
-                        className="text-xs font-semibold text-slate-500 hover:text-slate-800"
-                      >
-                        Back to Video
-                      </button>
-                    </div>
+                    Back to video
+                  </button>
+                </div>
 
-                    <div className="space-y-5">
-                      {quizQuestions.map((q, qIdx) => (
-                        <div
-                          key={q.id}
-                          className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
-                        >
-                          <span className="text-xs font-bold text-indigo-600 uppercase">
-                            Question {qIdx + 1} of {quizQuestions.length} &bull; {q.concept}
-                          </span>
-                          <p className="text-sm font-semibold text-slate-900">{q.question}</p>
-                          <div className="space-y-2 pt-1">
-                            {q.options.map((opt, oIdx) => {
-                              const checked = selectedAnswers[q.id] === oIdx;
-                              return (
-                                <label
-                                  key={oIdx}
-                                  className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all text-sm ${
-                                    checked
-                                      ? 'bg-indigo-50 border-indigo-400 text-indigo-950 font-medium'
-                                      : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
-                                  }`}
-                                >
-                                  <input
-                                    type="radio"
-                                    name={`quiz-${q.id}`}
-                                    checked={checked}
-                                    onChange={() =>
-                                      setSelectedAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
-                                    }
-                                    className="mt-1 accent-indigo-600"
-                                  />
-                                  <span>{opt}</span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex justify-end pt-2">
-                      <button
-                        type="submit"
-                        disabled={
-                          isSubmittingQuiz ||
-                          Object.keys(selectedAnswers).length < quizQuestions.length
-                        }
-                        className="btn-primary-maven py-3 px-6 text-xs font-bold uppercase tracking-wider"
-                      >
-                        {isSubmittingQuiz ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Grading Test...</span>
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 className="w-4 h-4" />
-                            <span>Submit Video Test</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {learningStage === 'FEEDBACK' && quizResult && (
-                  <div className="p-6 md:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`p-3 rounded-2xl border ${
-                            quizResult.passed
-                              ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                              : 'bg-amber-50 text-amber-600 border-amber-200'
-                          }`}
-                        >
-                          <Award className="w-6 h-6" />
-                        </div>
-                        <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                            VIDEO {activeSyllabusIndex + 1} TEST RESULT
-                          </span>
-                          <h4 className="text-xl font-extrabold text-slate-900">
-                            Score: {quizResult.score}% ({quizResult.correctCount}/
-                            {quizResult.totalQuestions})
-                          </h4>
-                        </div>
-                      </div>
-                      <span
-                        className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
-                          quizResult.passed
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-rose-50 text-rose-700 border border-rose-200'
-                        }`}
-                      >
-                        {quizResult.passed ? 'Passed — Next Video Unlocked!' : 'Score < 80% — Retry Required'}
+                <div className="space-y-4">
+                  {quizQuestions.map((q, qIdx) => (
+                    <div key={q.id} className="p-4 rounded-lg bg-zinc-50 border border-zinc-200 space-y-2.5">
+                      <span className="text-[11px] font-medium text-zinc-500">
+                        Q{qIdx + 1} · {q.concept}
                       </span>
-                    </div>
-
-                    <div className="space-y-3">
-                      {quizResult.breakdown.map((item, idx) => (
-                        <div
-                          key={item.questionId}
-                          className={`p-4 rounded-xl border ${
-                            item.isCorrect
-                              ? 'bg-emerald-50/50 border-emerald-200'
-                              : 'bg-rose-50/50 border-rose-200'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs font-bold text-slate-700">
-                              Q{idx + 1} &bull; {item.concept}
-                            </span>
-                            <span
-                              className={`text-[11px] font-bold uppercase ${
-                                item.isCorrect ? 'text-emerald-700' : 'text-rose-700'
+                      <p className="text-sm font-medium text-zinc-900">{q.question}</p>
+                      <div className="space-y-1.5">
+                        {q.options.map((opt, oIdx) => {
+                          const checked = selectedAnswers[q.id] === oIdx;
+                          return (
+                            <label
+                              key={oIdx}
+                              className={`flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer text-xs ${
+                                checked
+                                  ? 'bg-white border-zinc-900 text-zinc-900 font-medium'
+                                  : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300'
                               }`}
                             >
-                              {item.isCorrect ? 'Correct' : 'Missed'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-600 leading-relaxed">{item.explanation}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                      <button
-                        onClick={() => setLearningStage('WATCHING')}
-                        className="btn-ghost-maven text-xs font-semibold flex items-center gap-1.5"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" /> Rewatch Video
-                      </button>
-
-                      <div className="flex items-center gap-3">
-                        {!quizResult.passed ? (
-                          <button
-                            onClick={handleStartModuleQuiz}
-                            className="btn-primary-maven py-2.5 px-5 text-xs font-bold uppercase"
-                          >
-                            Retry Video Test
-                          </button>
-                        ) : activeSyllabusIndex < syllabusList.length - 1 ? (
-                          <button
-                            onClick={handleGoToNextModule}
-                            className="btn-primary-maven py-2.5 px-5 text-xs font-bold uppercase"
-                          >
-                            Continue to Video {activeSyllabusIndex + 2}
-                          </button>
-                        ) : (
-                          <button
-                            onClick={handleStartMasterQuiz}
-                            className="py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2"
-                          >
-                            <Trophy className="w-4 h-4" />
-                            <span>Start 20-Question Master Quiz</span>
-                          </button>
-                        )}
+                              <input
+                                type="radio"
+                                name={`quiz-${q.id}`}
+                                checked={checked}
+                                onChange={() =>
+                                  setSelectedAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
+                                }
+                                className="mt-0.5 accent-zinc-900"
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          );
+                        })}
                       </div>
                     </div>
-                  </div>
-                )}
+                  ))}
+                </div>
 
-                {learningStage === 'MASTER_QUIZ' && (
-                  <form
-                    onSubmit={handleSubmitMasterQuiz}
-                    className="p-6 md:p-8 rounded-2xl bg-white border border-indigo-200 shadow-sm space-y-6"
+                <button
+                  type="submit"
+                  disabled={
+                    isSubmittingQuiz || Object.keys(selectedAnswers).length < quizQuestions.length
+                  }
+                  className="btn-primary-maven w-full py-2.5"
+                >
+                  {isSubmittingQuiz ? 'Grading...' : 'Submit answers'}
+                </button>
+              </form>
+            )}
+
+            {learningStage === 'FEEDBACK' && quizResult && (
+              <div className="p-6 rounded-xl bg-white border border-zinc-200 space-y-5">
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-4">
+                  <div className="flex items-center gap-3">
+                    <Award
+                      className={`w-6 h-6 ${
+                        quizResult.passed ? 'text-emerald-600' : 'text-amber-600'
+                      }`}
+                    />
+                    <div>
+                      <h3 className="text-base font-semibold text-zinc-900 tabular-nums">
+                        Score: {quizResult.score}% ({quizResult.correctCount}/{quizResult.totalQuestions})
+                      </h3>
+                      <p className="text-xs text-zinc-500">
+                        {quizResult.passed ? 'Passed — next video unlocked' : 'Below 80% — retry to unlock next'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  {quizResult.breakdown.map((item, idx) => (
+                    <div
+                      key={item.questionId}
+                      className={`p-3.5 rounded-lg border text-xs ${
+                        item.isCorrect
+                          ? 'bg-emerald-50/50 border-emerald-200'
+                          : 'bg-rose-50/50 border-rose-200'
+                      }`}
+                    >
+                      <div className="font-medium text-zinc-900 mb-1">
+                        Q{idx + 1} · {item.concept} — {item.isCorrect ? 'Correct' : 'Missed'}
+                      </div>
+                      <p className="text-zinc-600">{item.explanation}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <button
+                    onClick={() => setLearningStage('WATCHING')}
+                    className="btn-ghost-maven text-xs"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                          FINAL ASSESSMENT &bull; ALL {syllabusList.length} MODULES COMPLETED
-                        </span>
-                        <h4 className="text-lg font-extrabold text-slate-900">
-                          Master Quiz ({quizQuestions.length} Questions) — {activeTopic}
-                        </h4>
-                      </div>
-                      <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
-                        Answered: {Object.keys(selectedAnswers).length} / {quizQuestions.length}
-                      </span>
-                    </div>
+                    <RotateCcw className="w-3.5 h-3.5" /> Rewatch
+                  </button>
 
-                    <div className="space-y-5">
-                      {quizQuestions.map((q, qIdx) => (
-                        <div
-                          key={q.id}
-                          className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
-                        >
-                          <span className="text-xs font-bold text-indigo-600 uppercase">
-                            Question {qIdx + 1} of {quizQuestions.length} &bull; {q.concept}
-                          </span>
-                          <p className="text-sm font-semibold text-slate-900">{q.question}</p>
-                          <div className="space-y-2 pt-1">
-                            {q.options.map((opt, oIdx) => {
-                              const checked = selectedAnswers[q.id] === oIdx;
-                              return (
-                                <label
-                                  key={oIdx}
-                                  className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all text-sm ${
-                                    checked
-                                      ? 'bg-indigo-50 border-indigo-400 text-indigo-950 font-medium'
-                                      : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
-                                  }`}
-                                >
-                                  <input
-                                    type="radio"
-                                    name={`master-${q.id}`}
-                                    checked={checked}
-                                    onChange={() =>
-                                      setSelectedAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
-                                    }
-                                    className="mt-1 accent-indigo-600"
-                                  />
-                                  <span>{opt}</span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex justify-end pt-2">
-                      <button
-                        type="submit"
-                        disabled={
-                          isSubmittingQuiz ||
-                          Object.keys(selectedAnswers).length < quizQuestions.length
-                        }
-                        className="btn-primary-maven py-3 px-6 text-xs font-bold uppercase tracking-wider"
-                      >
-                        {isSubmittingQuiz ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Grading 20 Questions...</span>
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 className="w-4 h-4" />
-                            <span>Submit 20-Question Master Quiz</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {learningStage === 'MASTER_RESULT' && masterQuizResult && (
-                  <div className="p-6 md:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`p-3 rounded-2xl border ${
-                            masterQuizResult.passed
-                              ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                              : 'bg-amber-50 text-amber-600 border-amber-200'
-                          }`}
-                        >
-                          <Trophy className="w-6 h-6" />
-                        </div>
-                        <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                            MASTER QUIZ COMPLETE ({masterQuizResult.totalQuestions} QUESTIONS)
-                          </span>
-                          <h4 className="text-2xl font-extrabold text-slate-900">
-                            Final Score: {masterQuizResult.score}% ({masterQuizResult.correctCount}/
-                            {masterQuizResult.totalQuestions})
-                          </h4>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => navigate('/interview')}
-                        className="py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-colors"
-                      >
-                        <Mic className="w-4 h-4" />
-                        <span>Ready for Interview</span>
-                      </button>
-                    </div>
-
-                    <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
-                      {masterQuizResult.breakdown.map((item, idx) => (
-                        <div
-                          key={item.questionId}
-                          className={`p-4 rounded-xl border ${
-                            item.isCorrect
-                              ? 'bg-emerald-50/50 border-emerald-200'
-                              : 'bg-rose-50/50 border-rose-200'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs font-bold text-slate-700">
-                              Q{idx + 1} &bull; {item.concept}
-                            </span>
-                            <span
-                              className={`text-[11px] font-bold uppercase ${
-                                item.isCorrect ? 'text-emerald-700' : 'text-rose-700'
-                              }`}
-                            >
-                              {item.isCorrect ? 'Correct' : 'Missed'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-600 leading-relaxed">{item.explanation}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
-                      <button
-                        onClick={handleStartMasterQuiz}
-                        className="btn-ghost-maven text-xs font-semibold flex items-center gap-1.5"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" /> Retake Master Quiz
-                      </button>
-
-                      <button
-                        onClick={() => navigate('/interview')}
-                        className="py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-colors"
-                      >
-                        <Mic className="w-4 h-4" />
-                        <span>Ready for Interview</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
+                  {!quizResult.passed ? (
+                    <button onClick={handleStartModuleQuiz} className="btn-primary-maven text-xs">
+                      Retry quiz
+                    </button>
+                  ) : activeSyllabusIndex < syllabusList.length - 1 ? (
+                    <button onClick={handleGoToNextModule} className="btn-primary-maven text-xs">
+                      Next video ({activeSyllabusIndex + 2})
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleStartMasterQuiz}
+                      className="btn-primary-maven text-xs bg-emerald-600 hover:bg-emerald-700"
+                    >
+                      Start 20-question master quiz
+                    </button>
+                  )}
+                </div>
               </div>
+            )}
 
-              {/* Right Column: Locked Sequential Video Playlist + Master Quiz Milestone (4 Cols) */}
-              <div className="lg:col-span-4 space-y-4">
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-indigo-600" />
-                    <h4 className="font-bold text-slate-900 text-sm">Video Roadmap</h4>
-                  </div>
-                  <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                    {syllabusList.length} VIDEOS
+            {learningStage === 'MASTER_QUIZ' && (
+              <form
+                onSubmit={handleSubmitMasterQuiz}
+                className="p-6 rounded-xl bg-white border border-zinc-200 space-y-5"
+              >
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+                  <h3 className="text-base font-semibold text-zinc-900">
+                    Master quiz ({quizQuestions.length} questions)
+                  </h3>
+                  <span className="text-xs text-zinc-500 tabular-nums">
+                    {Object.keys(selectedAnswers).length} / {quizQuestions.length} answered
                   </span>
                 </div>
 
-                <div className="space-y-3">
-                  {syllabusList.map((item, index) => {
-                    const isActive = index === activeSyllabusIndex;
-                    const isUnlocked = index <= unlockedUpToIndex;
-                    const isCompleted = completedModules.includes(index);
-
-                    return (
-                      <div
-                        key={index}
-                        onClick={() => {
-                          if (!isUnlocked) return;
-                          setActiveSyllabusIndex(index);
-                          setLearningStage('WATCHING');
-                          setQuizResult(null);
-                        }}
-                        className={`p-4 rounded-2xl border transition-all ${
-                          !isUnlocked
-                            ? 'bg-slate-100/80 border-slate-200 opacity-65 cursor-not-allowed'
-                            : isActive
-                            ? 'bg-indigo-50/70 border-indigo-300 shadow-sm cursor-pointer'
-                            : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 shadow-xs cursor-pointer'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <h5
-                            className={`font-semibold text-sm ${
-                              !isUnlocked
-                                ? 'text-slate-500'
-                                : isActive
-                                ? 'text-indigo-900'
-                                : 'text-slate-900'
-                            }`}
-                          >
-                            {item.title}
-                          </h5>
-                          {!isUnlocked ? (
-                            <Lock className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                          ) : isCompleted ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                          ) : (
-                            <PlayCircle className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
-                          {item.description}
-                        </p>
+                <div className="space-y-4">
+                  {quizQuestions.map((q, qIdx) => (
+                    <div key={q.id} className="p-4 rounded-lg bg-zinc-50 border border-zinc-200 space-y-2.5">
+                      <span className="text-[11px] font-medium text-zinc-500">
+                        Q{qIdx + 1} / {quizQuestions.length} · {q.concept}
+                      </span>
+                      <p className="text-sm font-medium text-zinc-900">{q.question}</p>
+                      <div className="space-y-1.5">
+                        {q.options.map((opt, oIdx) => {
+                          const checked = selectedAnswers[q.id] === oIdx;
+                          return (
+                            <label
+                              key={oIdx}
+                              className={`flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer text-xs ${
+                                checked
+                                  ? 'bg-white border-zinc-900 text-zinc-900 font-medium'
+                                  : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name={`master-${q.id}`}
+                                checked={checked}
+                                onChange={() =>
+                                  setSelectedAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
+                                }
+                                className="mt-0.5 accent-zinc-900"
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
+                </div>
 
-                  {/* Master Quiz Milestone Card */}
-                  <div
-                    onClick={handleStartMasterQuiz}
-                    className={`p-4 rounded-2xl border transition-all ${
-                      allVideosCompleted
-                        ? 'bg-emerald-50 border-emerald-300 cursor-pointer hover:bg-emerald-100/70 shadow-sm'
-                        : 'bg-slate-100 border-slate-200 opacity-70 cursor-not-allowed'
+                <button
+                  type="submit"
+                  disabled={
+                    isSubmittingQuiz || Object.keys(selectedAnswers).length < quizQuestions.length
+                  }
+                  className="btn-primary-maven w-full py-2.5"
+                >
+                  {isSubmittingQuiz ? 'Grading 20 questions...' : 'Submit master quiz'}
+                </button>
+              </form>
+            )}
+
+            {learningStage === 'MASTER_RESULT' && masterQuizResult && (
+              <div className="p-6 rounded-xl bg-white border border-zinc-200 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
+                  <div>
+                    <h3 className="text-lg font-semibold text-zinc-900 tabular-nums">
+                      Master quiz score: {masterQuizResult.score}% ({masterQuizResult.correctCount}/
+                      {masterQuizResult.totalQuestions})
+                    </h3>
+                    <p className="text-xs text-zinc-500">
+                      {masterQuizResult.passed
+                        ? 'All modules and master assessment passed.'
+                        : 'Score below 80%. Review missed questions or try again.'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => navigate('/interview')}
+                    className="btn-primary-maven bg-emerald-600 hover:bg-emerald-700 text-xs shrink-0"
+                  >
+                    <Mic className="w-3.5 h-3.5" /> Ready for interview
+                  </button>
+                </div>
+
+                <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                  {masterQuizResult.breakdown.map((item, idx) => (
+                    <div
+                      key={item.questionId}
+                      className={`p-3.5 rounded-lg border text-xs ${
+                        item.isCorrect
+                          ? 'bg-emerald-50/50 border-emerald-200'
+                          : 'bg-rose-50/50 border-rose-200'
+                      }`}
+                    >
+                      <div className="font-medium text-zinc-900 mb-1">
+                        Q{idx + 1} · {item.concept} — {item.isCorrect ? 'Correct' : 'Missed'}
+                      </div>
+                      <p className="text-zinc-600">{item.explanation}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <button onClick={handleStartMasterQuiz} className="btn-ghost-maven text-xs">
+                    <RotateCcw className="w-3.5 h-3.5" /> Retake master quiz
+                  </button>
+                  <button
+                    onClick={() => navigate('/interview')}
+                    className="btn-primary-maven bg-emerald-600 hover:bg-emerald-700 text-xs"
+                  >
+                    <Mic className="w-3.5 h-3.5" /> Ready for interview
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right 4 cols: Sequential Playlist */}
+          <div className="lg:col-span-4 bg-white border border-zinc-200 rounded-xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between">
+              <span className="text-xs font-semibold text-zinc-900">Playlist</span>
+              <span className="text-xs text-zinc-500 tabular-nums">
+                {completedModules.length}/{syllabusList.length}
+              </span>
+            </div>
+
+            <div className="divide-y divide-zinc-200">
+              {syllabusList.map((item, index) => {
+                const isActive = index === activeSyllabusIndex;
+                const isUnlocked = index <= unlockedUpToIndex;
+                const isCompleted = completedModules.includes(index);
+
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    disabled={!isUnlocked}
+                    onClick={() => {
+                      if (!isUnlocked) return;
+                      setActiveSyllabusIndex(index);
+                      setLearningStage('WATCHING');
+                      setQuizResult(null);
+                    }}
+                    className={`w-full px-4 py-3 text-left flex items-start justify-between gap-3 transition-colors ${
+                      !isUnlocked
+                        ? 'bg-zinc-50 text-zinc-400 cursor-not-allowed'
+                        : isActive
+                        ? 'bg-zinc-100 text-zinc-900'
+                        : 'hover:bg-zinc-50 text-zinc-700'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <Trophy
-                          className={`w-4 h-4 ${
-                            allVideosCompleted ? 'text-emerald-600' : 'text-slate-400'
-                          }`}
-                        />
-                        <h5 className="font-bold text-sm text-slate-900">
-                          Master Quiz (20 Questions)
-                        </h5>
-                      </div>
-                      {allVideosCompleted ? (
-                        <Unlock className="w-4 h-4 text-emerald-600" />
-                      ) : (
-                        <Lock className="w-4 h-4 text-slate-400" />
-                      )}
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium truncate">{item.title}</p>
+                      <p className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5">
+                        {item.description}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-600 mt-1">
-                      {allVideosCompleted
-                        ? 'All videos completed! Click to start the 20-question Master Quiz.'
-                        : `Complete all ${syllabusList.length} video tests to unlock the Master Quiz.`}
+                    {!isUnlocked ? (
+                      <Lock className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
+                    ) : isCompleted ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <PlayCircle className="w-3.5 h-3.5 text-zinc-700 shrink-0 mt-0.5" />
+                    )}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                disabled={!allVideosCompleted}
+                onClick={handleStartMasterQuiz}
+                className={`w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 transition-colors ${
+                  allVideosCompleted
+                    ? 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100/70'
+                    : 'bg-zinc-50 text-zinc-400 cursor-not-allowed'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-4 h-4 shrink-0" />
+                  <div>
+                    <p className="text-xs font-semibold">Master quiz (20 questions)</p>
+                    <p className="text-[11px] opacity-80">
+                      {allVideosCompleted ? 'Unlocked' : 'Complete all 8 videos'}
                     </p>
                   </div>
                 </div>
-              </div>
+                {allVideosCompleted ? (
+                  <Unlock className="w-3.5 h-3.5" />
+                ) : (
+                  <Lock className="w-3.5 h-3.5" />
+                )}
+              </button>
             </div>
           </div>
-        )}
-      </div>
-
-      {/* Footer */}
-      <footer className="max-w-7xl mx-auto w-full pt-12 pb-4 text-xs text-slate-500 flex items-center justify-between border-t border-slate-200 mt-12">
-        <span>PREPMIND E-LEARNING INSTRUMENT &copy; 2026</span>
-        <span>STATUS: ACTIVE &amp; CALIBRATED</span>
-      </footer>
-    </div>
+        </div>
+      )}
+    </AppShell>
   );
 };
 

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import LandingView from '../pages/Landing/LandingView';
@@ -33,7 +33,7 @@ export default function AppRoutes() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-700 font-sans">
         <div className="flex items-center gap-3.5 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-lg shadow-slate-200/50">
           <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm font-medium text-slate-700">Loading PrepMind AI...</span>
+          <span className="text-sm font-medium text-slate-700">Loading SkillForge AI...</span>
         </div>
       </div>
     );
@@ -90,3 +90,4 @@ export default function AppRoutes() {
     </Routes>
   );
 }
+
