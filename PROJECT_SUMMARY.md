@@ -1,12 +1,12 @@
-# PrepMind AI — Implementation Summary & Feature Reference
+# SkillForge AI — Implementation Summary & Feature Reference
 
-This document summarizes everything implemented in **PrepMind AI**, all architectural & feature additions completed, and every plugin, SDK, and library powering the platform.
+This document summarizes everything implemented in **SkillForge AI**, all architectural & feature additions completed, and every plugin, SDK, and library powering the platform.
 
 ---
 
 ## 1. Platform Overview
 
-**PrepMind AI** is a full-stack, closed-loop adaptive technical interview and e-learning platform built with **React 18 + Vite + TypeScript + Tailwind CSS** on the frontend (`client/`) and **Node.js + Express + Drizzle ORM + MySQL** on the backend (`server/`).
+**SkillForge AI** is a full-stack, closed-loop adaptive technical interview and e-learning platform built with **React 18 + Vite + TypeScript + Tailwind CSS** on the frontend (`client/`) and **Node.js + Express + Drizzle ORM + MySQL** on the backend (`server/`).
 
 It connects two adaptive learning tracks in a continuous feedback loop:
 - **Track A — Adaptive E-Learning Engine (`/e-learning`):** 8-video sequential locked curriculum, per-video verification tests, persistent progress tracking, and a 20-question Master Quiz before entering the Interview Room.
@@ -64,14 +64,14 @@ It connects two adaptive learning tracks in a continuous feedback loop:
   - Lists past sessions with average scores, full Q&A transcripts, Tri-Factor breakdowns, and **Download Report** (`.md` export, also available in [FeedbackModal.tsx](file:///c:/Users/jaya%20vardhan/OneDrive/Desktop/interview/client/src/components/FeedbackModal.tsx) and [InterviewRoom.tsx](file:///c:/Users/jaya%20vardhan/OneDrive/Desktop/interview/client/src/pages/Interview/InterviewRoom.tsx)).
 - **Documentation Added:**
   - [SETUP.md](file:///c:/Users/jaya%20vardhan/OneDrive/Desktop/interview/SETUP.md) — Step-by-step local installation & environment setup guide.
-  - [academic_defense_diagrams.md](file:///c:/Users/jaya%20vardhan/OneDrive/Desktop/interview/academic_defense_diagrams.md) — Mermaid architecture, sequence, and ER diagrams + `MAG-BERT-ARL` vs `PrepMind AI` comparison table.
+  - [academic_defense_diagrams.md](file:///c:/Users/jaya%20vardhan/OneDrive/Desktop/interview/academic_defense_diagrams.md) — Mermaid architecture, sequence, and ER diagrams + `MAG-BERT-ARL` vs `SkillForge AI` comparison table.
 
 ---
 
 ## 3. Features Powered by Installed Plugins, SDKs & Web APIs
 
 ### Backend Plugins & Packages (`server/package.json`)
-| Package / Plugin | Role in PrepMind AI | Features Powered |
+| Package / Plugin | Role in SkillForge AI | Features Powered |
 | :--- | :--- | :--- |
 | **`@google/generative-ai`** | Google Gemini AI SDK (`gemini-2.5-flash`) | Schema-constrained JSON generation (`responseSchema`) for 8-module syllabi, 4-Q & 20-Q quizzes, 10–15 interview questions, PDF/text resume deep-dive questions, and Tri-Factor evaluation. |
 | **`@deepgram/sdk`** | Deepgram Nova-2 Speech-to-Text | Transcribes candidate `.webm`/audio buffers uploaded from the browser microphone into clean text transcripts. |
@@ -85,7 +85,7 @@ It connects two adaptive learning tracks in a continuous feedback loop:
 | **`zod`**, **`tsx`**, **`typescript`** | Validation, watch runner & compiler | TypeScript strict compilation (`tsc`) and live dev reloading (`tsx watch`). |
 
 ### Frontend Plugins, Packages & Browser APIs (`client/package.json`)
-| Package / Web API | Role in PrepMind AI | Features Powered |
+| Package / Web API | Role in SkillForge AI | Features Powered |
 | :--- | :--- | :--- |
 | **`firebase`** | Firebase Web Client SDK | Google OAuth popup sign-in, Email/Password sign-up & sign-in, profile display name updates (`updateProfile`), and automatic JWT Bearer token attachment in `ApiClient`. |
 | **`react` & `react-dom`** | UI component library (React 18) | Reactive state machines for E-Learning (`WATCHING` → `TESTING` → `FEEDBACK` → `MASTER_QUIZ` → `MASTER_RESULT`), Interview Room, Settings, and History. |

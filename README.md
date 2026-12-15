@@ -1,4 +1,4 @@
-# PrepMind AI — Adaptive E-Learning & Mock Interview Platform
+# SkillForge AI — Adaptive E-Learning & Mock Interview Platform
 
 [![React](https://img.shields.io/badge/React-18.3.1-blue?logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue?logo=typescript)](https://www.typescriptlang.org/)
@@ -9,7 +9,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479a1?logo=mysql)](https://www.mysql.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth-ffca28?logo=firebase)](https://firebase.google.com/)
 
-**PrepMind AI** is an end-to-end, full-stack AI platform designed to help software engineers master technical interviews and bridge domain knowledge gaps through adaptive video learning loops and real-time voice-assisted mock interviews.
+**SkillForge AI** is an end-to-end, full-stack AI platform designed to help software engineers master technical interviews and bridge domain knowledge gaps through adaptive video learning loops and real-time voice-assisted mock interviews.
 
 ---
 

@@ -1,6 +1,6 @@
-# PrepMind AI — Setup & Installation Guide
+# SkillForge AI — Setup & Installation Guide
 
-Follow these steps to set up and run **PrepMind AI** locally from scratch.
+Follow these steps to set up and run **SkillForge AI** locally from scratch.
 
 ---
 

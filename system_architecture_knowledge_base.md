@@ -19,7 +19,7 @@
 * **Authentication:** Firebase Admin SDK (verifying JWT Bearer tokens passed from the Firebase Client SDK).
 
 ### Artificial Intelligence & External APIs
-* **Core Reasoning & Grading Engine:** Google Gemini 1.5 Flash (`@google/generative-ai`) utilizing `responseSchema` for constrained JSON outputs.
+* **Core Reasoning & Grading Engine:** Google Gemini 2.5 Flash (`@google/generative-ai`) utilizing `responseSchema` for constrained JSON outputs.
 * **Speech-to-Text (STT):** Deepgram Nova-2 acoustic model for low-latency transcription of user speech.
 * **External Content Retrieval:** YouTube Data API v3 (`googleapis`) filtered for medium-length (4–20 min) technical tutorials.
 
@@ -38,6 +38,6 @@
 
 ---
 
-## 3. Architectural Comparison (Base Paper vs. PrepMind AI)
+## 3. Architectural Comparison (Base Paper vs. SkillForge AI)
 * **Base Paper (MAG-BERT-ARL):** Trimodal (Text + Audio + Video/OpenFace) offline batch classification. High GPU cost, static datasets, and no learning path after scoring.
-* **PrepMind AI (Closed-Loop RAG):** Bimodal (Voice + Text) online interactive system. Low latency, schema-constrained LLM grading, and automated RAG-driven remediation.
+* **SkillForge AI (Closed-Loop RAG):** Bimodal (Voice + Text) online interactive system. Low latency, schema-constrained LLM grading, and automated RAG-driven remediation.

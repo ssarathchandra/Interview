@@ -1,7 +1,7 @@
 # Core Methodologies & Operational Processes
 
 ## 1. Closed-Loop Bimodal Adaptive Methodology
-Unlike linear e-learning platforms, PrepMind operates as a continuous state machine:
+Unlike linear e-learning platforms, SkillForge operates as a continuous state machine:
 
 ```text
 [ User Voice / Text Input ]
@@ -10,7 +10,7 @@ Unlike linear e-learning platforms, PrepMind operates as a continuous state mach
 [ Stage 1: Bimodal Capture & Transcription ] (Web Audio API + Deepgram STT)
             │
             ▼
-[ Stage 2: Schema-Constrained Semantic Evaluation ] (Gemini 1.5 Flash)
+[ Stage 2: Schema-Constrained Semantic Evaluation ] (Gemini 2.5 Flash)
             │
       ┌─────┴────────────────────────┐
       ▼                              ▼
@@ -31,7 +31,7 @@ Level Advanced                       ▼
 ---
 
 ## 2. Tri-Factor Semantic Evaluation Process
-Every spoken interview answer or written quiz response is evaluated by Gemini 1.5 Flash across three weighted metrics (each scored $0$ to $100$):
+Every spoken interview answer or written quiz response is evaluated by Gemini 2.5 Flash across three weighted metrics (each scored $0$ to $100$):
 
 1. **Technical Accuracy ($50\%$):** Factual correctness and adherence to canonical computer science principles.
 2. **Completeness ($30\%$):** Coverage of hidden `expected_technical_concepts` generated alongside the question.

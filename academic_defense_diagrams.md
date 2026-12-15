@@ -1,4 +1,4 @@
-# PrepMind AI — Academic Defense Diagrams & Architectural Comparison
+# SkillForge AI — Academic Defense Diagrams & Architectural Comparison
 
 ## 1. End-to-End System Architecture
 
@@ -16,7 +16,7 @@ flowchart TD
     API --> EV["/api/evaluation (Tri-Factor Rubric Engine)"]
 
     IV -->|Audio Buffer| DG["Deepgram Nova-2 STT"]
-    IV -->|Prompt + JSON responseSchema| GM["Google Gemini 1.5 Flash"]
+    IV -->|Prompt + JSON responseSchema| GM["Google Gemini 2.5 Flash"]
     EV -->|Constrained JSON| GM
     EL -->|Constrained JSON| GM
     CT -->|L2 Miss| YT["YouTube Data API v3"]
@@ -38,7 +38,7 @@ sequenceDiagram
     participant FE as React Client
     participant BE as Express SOA Backend
     participant DG as Deepgram Nova-2
-    participant GM as Gemini 1.5 Flash
+    participant GM as Gemini 2.5 Flash
     participant DB as MySQL (Drizzle ORM)
 
     C->>FE: Start 10-15 Q Mock Interview (Optional Resume + Description)
@@ -172,11 +172,11 @@ erDiagram
 
 $$\text{Composite Score} = \text{round}\big(0.50 \times \text{Technical Accuracy} + 0.30 \times \text{Completeness} + 0.20 \times \text{Communication}\big)$$
 
-| Dimension | Base Paper (`MAG-BERT-ARL`) | **PrepMind AI (Implemented System)** |
+| Dimension | Base Paper (`MAG-BERT-ARL`) | **SkillForge AI (Implemented System)** |
 | :--- | :--- | :--- |
 | **Input Modalities** | Trimodal (Text + Audio + Video / OpenFace) | Bimodal Online (Voice Audio + Text + Resume PDF/Text) |
 | **Execution Mode** | Offline batch classification on static datasets | Real-time interactive sessions (`10–15` Qs + TTS/STT) |
-| **Compute & Cost** | High GPU overhead for multimodal transformers | Zero-GPU serverless APIs (Gemini 1.5 Flash, Deepgram Nova-2, Web Speech) |
+| **Compute & Cost** | High GPU overhead for multimodal transformers | Zero-GPU serverless APIs (Gemini 2.5 Flash, Deepgram Nova-2, Web Speech) |
 | **Output Determinism** | Unconstrained regression/classification heads | Strict JSON `responseSchema` enforcement |
 | **Post-Evaluation Action** | Static score only (dead-end assessment) | Closed-loop RAG remediation (8-video locked path + 20-Q Master Quiz) |
 | **Content Caching** | None | MySQL L1 cache (`cached_videos`) before YouTube Data API v3 |
