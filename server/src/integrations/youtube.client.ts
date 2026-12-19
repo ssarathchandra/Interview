@@ -10,14 +10,42 @@ export interface YouTubeVideoItem {
   publishedAt: string;
 }
 
+const LANGUAGE_LABELS: Record<string, string> = {
+  en: 'English',
+  hi: 'Hindi',
+  te: 'Telugu',
+  ta: 'Tamil',
+  kn: 'Kannada',
+  ml: 'Malayalam',
+  es: 'Spanish',
+  fr: 'French',
+  de: 'German',
+  ja: 'Japanese',
+  ko: 'Korean',
+  pt: 'Portuguese',
+};
+
+export function normalizeVideoLanguage(lang?: string): string {
+  const code = (lang || 'en').trim().toLowerCase();
+  return LANGUAGE_LABELS[code] ? code : 'en';
+}
+
 export async function searchYouTubeVideos(
   query: string,
-  maxResults = 3
+  maxResults = 3,
+  language = 'en'
 ): Promise<YouTubeVideoItem[]> {
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) {
     throw new Error('YOUTUBE_API_KEY is not configured');
   }
+
+  const langCode = normalizeVideoLanguage(language);
+  const langName = LANGUAGE_LABELS[langCode] || 'English';
+  const searchQuery =
+    langCode === 'en'
+      ? `${query} software engineering tutorial`
+      : `${query} tutorial in ${langName}`;
 
   const youtube = google.youtube({
     version: 'v3',
@@ -26,10 +54,10 @@ export async function searchYouTubeVideos(
 
   const response = await youtube.search.list({
     part: ['snippet'],
-    q: `${query} software engineering tutorial`,
+    q: searchQuery,
     type: ['video'],
     videoDuration: 'medium',
-    relevanceLanguage: 'en',
+    relevanceLanguage: langCode,
     safeSearch: 'strict',
     maxResults,
   });

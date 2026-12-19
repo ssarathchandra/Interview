@@ -245,61 +245,77 @@ Set "category" to "Resume Deep Dive" for each question, and provide 3-4 "expecte
     const { title, role, experienceLevel, description, resumeText } = dto;
     const count = clampCount(dto.numberOfQuestions);
 
-    const hasResume = Boolean(
-      (resumeText && resumeText.trim().length > 20) ||
-        (resumeFile && resumeFile.buffer && resumeFile.buffer.length > 0)
+    const hasBinaryResume = Boolean(
+      resumeFile && resumeFile.buffer && resumeFile.buffer.length > 0 && resumeFile.mimetype === 'application/pdf'
     );
+    const inlineResumeText = (
+      resumeText?.trim() ||
+      (resumeFile && resumeFile.mimetype !== 'application/pdf'
+        ? resumeFile.buffer.toString('utf-8').trim()
+        : '')
+    ).slice(0, 8000);
+    const hasTextResume = inlineResumeText.length > 20;
 
-    let resumeQuestions: QuestionDTO[] = [];
-    if (hasResume) {
-      resumeQuestions = await this.generateResumeQuestions(
-        role,
-        experienceLevel,
-        resumeText,
-        resumeFile,
-        5
-      );
-    }
-
-    const remainingCount = Math.max(5, count - resumeQuestions.length);
     const descriptionNote = description?.trim()
-      ? `\nAdditional Focus / Job Description provided by candidate:\n"${description.trim()}"\nTailor questions to cover this focus area as well.`
+      ? `\nFocus / Job Description: "${description.trim()}"`
       : '';
 
-    const prompt = `
-Generate exactly ${remainingCount} distinct, progressively challenging technical interview questions for a ${experienceLevel} ${role}.${descriptionNote}
-IMPORTANT: At least 2 of these questions MUST be hands-on coding problems (algorithms, data structures, or practical implementation challenges) with "questionType": "coding" and "category": "Live Coding Challenge".
-All other questions must have "questionType": "verbal".
-Each item must have:
-- "id": string ("q1", "q2", ..., "q${remainingCount}")
-- "question": string (clear prompt; for coding questions, clearly state inputs, outputs, and constraints)
-- "category": string
-- "questionType": "verbal" | "coding"
-- "expectedKeyPoints": string[] (3-4 key technical concepts expected in a strong answer)
-`;
+    const normalizeQuestions = (items: QuestionDTO[], limit: number): QuestionDTO[] =>
+      items.slice(0, limit).map((q, idx) => ({
+        id: q.id || `q${idx + 1}`,
+        question: q.question,
+        category: q.category || role,
+        questionType:
+          q.questionType === 'coding' ||
+          (q.category || '').toLowerCase().includes('coding')
+            ? 'coding'
+            : 'verbal',
+        expectedKeyPoints: Array.isArray(q.expectedKeyPoints) ? q.expectedKeyPoints : [],
+      }));
 
+    let resumeQuestions: QuestionDTO[] = [];
     let coreQuestions: QuestionDTO[] = [];
 
-    try {
-      const generated = await generateStructuredGeminiJSON<QuestionDTO[]>(
-        prompt,
-        INTERVIEW_QUESTIONS_SCHEMA
-      );
-      if (Array.isArray(generated)) {
-        coreQuestions = generated.slice(0, remainingCount).map((q, idx) => ({
-          id: q.id || `q${idx + 1}`,
-          question: q.question,
-          category: q.category || role,
-          questionType:
-            q.questionType === 'coding' ||
-            (q.category || '').toLowerCase().includes('coding')
-              ? 'coding'
-              : 'verbal',
-          expectedKeyPoints: Array.isArray(q.expectedKeyPoints) ? q.expectedKeyPoints : [],
-        }));
+    if (hasBinaryResume) {
+      // Run PDF resume deep-dive and core+coding questions IN PARALLEL for half the latency
+      const remainingCount = Math.max(5, count - 5);
+      const corePrompt = `Generate ${remainingCount} concise technical interview questions for a ${experienceLevel} ${role}.${descriptionNote}
+Include at least 2 hands-on coding problems ("questionType":"coding", "category":"Live Coding Challenge") and the rest "questionType":"verbal".
+Keep questions crisp and expectedKeyPoints to 3 short items each.`;
+
+      const [rQs, cQs] = await Promise.all([
+        this.generateResumeQuestions(role, experienceLevel, undefined, resumeFile, 5),
+        generateStructuredGeminiJSON<QuestionDTO[]>(corePrompt, INTERVIEW_QUESTIONS_SCHEMA, 8000)
+          .then((res) => (Array.isArray(res) ? normalizeQuestions(res, remainingCount) : []))
+          .catch((err) => {
+            console.warn('Gemini core question generation fallback:', err);
+            return [] as QuestionDTO[];
+          }),
+      ]);
+      resumeQuestions = rQs;
+      coreQuestions = cQs;
+    } else {
+      // Single fast Gemini call for all questions (including text resume if provided)
+      const resumeBlock = hasTextResume
+        ? `\nCandidate Resume:\n"""${inlineResumeText}"""\nInclude 4-5 "Resume Deep Dive" questions grounded in their resume projects/skills.`
+        : '';
+
+      const prompt = `Generate ${count} concise technical interview questions for a ${experienceLevel} ${role}.${descriptionNote}${resumeBlock}
+Include at least 2 hands-on coding problems ("questionType":"coding", "category":"Live Coding Challenge") and the rest "questionType":"verbal".
+Keep questions crisp and expectedKeyPoints to 3 short items each.`;
+
+      try {
+        const generated = await generateStructuredGeminiJSON<QuestionDTO[]>(
+          prompt,
+          INTERVIEW_QUESTIONS_SCHEMA,
+          8000
+        );
+        if (Array.isArray(generated)) {
+          coreQuestions = normalizeQuestions(generated, count);
+        }
+      } catch (error) {
+        console.warn('Gemini question generation fallback:', error);
       }
-    } catch (error) {
-      console.warn('Gemini question generation fallback:', error);
     }
 
     let questionsList: QuestionDTO[] = [...resumeQuestions, ...coreQuestions];
@@ -339,7 +355,8 @@ Each item must have:
     }));
 
     const interviewId = globalThis.crypto.randomUUID();
-    const newInterview = {
+    const createdAt = new Date();
+    const newInterview: InterviewSelect = {
       id: interviewId,
       userId,
       title,
@@ -348,10 +365,11 @@ Each item must have:
       description: description?.trim() || null,
       status: 'in_progress',
       questions: questionsList,
+      createdAt,
     };
 
     await db.insert(interviews).values(newInterview);
-    return (await db.select().from(interviews).where(eq(interviews.id, interviewId)))[0]!;
+    return newInterview;
   }
 
   static async processAudioAnswer(

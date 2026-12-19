@@ -1,7 +1,11 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../../db/index';
 import { cachedVideosTable } from '../../db/schema/videos.schema';
-import { searchYouTubeVideos, type YouTubeVideoItem } from '../../integrations/youtube.client';
+import {
+  normalizeVideoLanguage,
+  searchYouTubeVideos,
+  type YouTubeVideoItem,
+} from '../../integrations/youtube.client';
 
 const CURATED_FALLBACK_IDS = [
   'LDB4uaJ87e0',
@@ -17,29 +21,41 @@ const CURATED_FALLBACK_IDS = [
 export class ContentService {
   static async getVideosForTopic(
     rawTopic: string,
-    count = 8
-  ): Promise<{ videos: YouTubeVideoItem[]; cached: boolean }> {
+    count = 8,
+    language = 'en'
+  ): Promise<{ videos: YouTubeVideoItem[]; cached: boolean; language: string }> {
     const normalizedTopic = rawTopic.trim().toLowerCase();
+    const langCode = normalizeVideoLanguage(language);
+    const cacheKey =
+      langCode === 'en' ? normalizedTopic : `${normalizedTopic}::${langCode}`;
     const targetCount = Math.max(1, Math.min(10, count));
 
     if (!normalizedTopic) {
-      return { videos: [], cached: false };
+      return { videos: [], cached: false, language: langCode };
     }
 
     const existing = await db
       .select()
       .from(cachedVideosTable)
-      .where(eq(cachedVideosTable.topic, normalizedTopic));
+      .where(eq(cachedVideosTable.topic, cacheKey));
 
     if (existing.length > 0) {
       const record = existing[0]!;
       const meta = record.metadata as
-        | { playlist?: YouTubeVideoItem[]; title?: string; description?: string; channelTitle?: string; thumbnailUrl?: string; publishedAt?: string }
+        | {
+            playlist?: YouTubeVideoItem[];
+            title?: string;
+            description?: string;
+            channelTitle?: string;
+            thumbnailUrl?: string;
+            publishedAt?: string;
+          }
         | null;
 
       if (meta?.playlist && Array.isArray(meta.playlist) && meta.playlist.length >= targetCount) {
         return {
           cached: true,
+          language: langCode,
           videos: meta.playlist.slice(0, targetCount),
         };
       }
@@ -47,7 +63,7 @@ export class ContentService {
 
     let videos: YouTubeVideoItem[] = [];
     try {
-      videos = await searchYouTubeVideos(rawTopic, targetCount);
+      videos = await searchYouTubeVideos(rawTopic, targetCount, langCode);
     } catch (error) {
       console.warn('YouTube API lookup failed, using fallback tutorials:', error);
     }
@@ -64,7 +80,7 @@ export class ContentService {
           videoId: vid,
           title: `${rawTopic} — Part ${videos.length + 1}: Deep Dive`,
           description: `Curated engineering tutorial covering ${rawTopic} module ${videos.length + 1}.`,
-          channelTitle: 'PrepMind Curated',
+          channelTitle: 'SkillForge Curated',
           thumbnailUrl: '',
           publishedAt: '',
         });
@@ -77,14 +93,14 @@ export class ContentService {
         await db
           .insert(cachedVideosTable)
           .values({
-            topic: normalizedTopic,
+            topic: cacheKey,
             videoId: top.videoId,
-            metadata: { ...top, playlist: videos },
+            metadata: { ...top, playlist: videos, language: langCode },
           })
           .onDuplicateKeyUpdate({
             set: {
               videoId: top.videoId,
-              metadata: { ...top, playlist: videos },
+              metadata: { ...top, playlist: videos, language: langCode },
             },
           });
       } catch (cacheErr) {
@@ -92,6 +108,6 @@ export class ContentService {
       }
     }
 
-    return { videos: videos.slice(0, targetCount), cached: false };
+    return { videos: videos.slice(0, targetCount), cached: false, language: langCode };
   }
 }
